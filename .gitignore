@@ -1,0 +1,13 @@
+.venv/
+.env*
+!.env.example
+*.db*
+*.sqlite*
+*.zip
+.cache/
+data/
+__pycache__/
+.pytest_cache/
+.DS_Store
+tmp/
+.ruff_cache/
