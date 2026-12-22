@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Twiggy Genie · Find your next meal</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="logo">✳</span>Twiggy <em>Genie</em></div>
+      <nav>
+        <button id="profile">Delivery profile</button
+        ><button id="logout" hidden>Log out</button>
+      </nav>
+    </header>
+    <main>
+      <section class="conversation">
+        <article id="intro">
+          <svg viewBox="0 0 226 159" aria-hidden="true">
+            <ellipse cx="110" cy="146" rx="93" ry="8" fill="#dfdfb9" />
+            <g stroke="#143d32" stroke-width="4" stroke-linejoin="round">
+              <path
+                d="M76 82Q38 13 100 21L107 73 M98 80 Q137 5 160 36Q180 60 121 87"
+                fill="#b1db69"
+              />
+              <path d="M93 72L81 38 M119 70L152 42" fill="none" />
+              <path
+                d="M32 89Q23 53 55 55Q58 26 83 48L114 86Q139 31 174 64Q205 72 186 96"
+                fill="#ffaa41"
+              />
+              <path
+                d="M151 79L194 8Q200 1 204 12L167 90M169 87L212 28Q222 20 221 34L182 92"
+                fill="#f7c98a"
+              />
+              <path
+                d="M14 83H202Q193 135 145 141L140 147H77L71 141Q28 135 14 83Z"
+                fill="#ff774e"
+              />
+              <path
+                d="M87 106v4m41-4v4m-31 4q10 11 21 0"
+                fill="none"
+                stroke-linecap="round"
+              />
+            </g>
+            <path
+              fill="#f4ac25"
+              d="M22 15l5 12 12 5-12 4-5 13-4-13-13-4 13-5zM131 0l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"
+            />
+          </svg>
+          <h1>What are you craving?</h1>
+          <p>Tell me a dish, a budget or how much time you have.</p>
+          <div id="chips">
+            <button>Spicy veg under ₹300</button
+            ><button>A mild paneer dish</button><button>Jain lunch</button
+            ><button>Suggest something</button>
+          </div>
+        </article>
+        <div id="chat" role="log" aria-label="Order conversation"></div>
+        <form id="compose">
+          <input
+            id="prompt"
+            aria-label="Message Genie"
+            placeholder="Try “dosa in 30 minutes”"
+            maxlength="500"
+            required
+            autocomplete="off"
+          /><button
+            type="button"
+            id="mic"
+            title="Dictate message"
+            aria-label="Dictate message"
+          >
+            Mic</button
+          ><button class="primary" aria-label="Send">Send ↑</button>
+        </form>
+        <footer>
+          <label><input type="checkbox" id="speak" /> Read replies aloud</label
+          ><span>Simulation only · No payments</span>
+        </footer>
+      </section>
+      <aside>
+        <div class="asideHead">
+          <h2>Your cart</h2>
+          <span id="count">0</span>
+        </div>
+        <p id="delivery"></p>
+        <div id="items"></div>
+        <div id="sum"></div>
+        <button class="primary" id="preview" disabled>Review order</button
+        ><button id="clear" hidden>Clear cart</button>
+        <div id="tracker" role="status" hidden></div>
+        <details>
+          <summary>How Genie orders</summary>
+          Every item passes your profile filters. Review the preview and say yes
+          before checkout. Above ₹2,000 you must confirm twice. Allergen tags
+          are simulated and cannot establish food safety.
+        </details>
+        <a href="/docs" target="_blank" rel="noopener">Commerce API ↗</a>
+      </aside>
+    </main>
+    <dialog id="settings">
+      <form id="prefs">
+        <div class="asideHead">
+          <h2>Delivery profile</h2>
+          <button type="button" id="close" aria-label="Close">×</button>
+        </div>
+        <label id="modeLabel"
+          >Access<select id="mode">
+            <option>Guest</option>
+            <option>Sign up</option>
+            <option>Log in</option>
+            <option>Update</option>
+          </select></label
+        >
+        <div id="creds" hidden>
+          <label
+            >Username<input
+              id="username"
+              minlength="3"
+              maxlength="60"
+              autocomplete="username" /></label
+          ><label
+            >Password<input
+              type="password"
+              id="pw"
+              minlength="10"
+              placeholder="10+ characters"
+              autocomplete="current-password"
+          /></label>
+        </div>
+        <div id="fields">
+          <div class="pair">
+            <label
+              >City<select id="city">
+                <option>Bengaluru</option>
+                <option>Mumbai</option>
+                <option>Delhi</option>
+                <option>Pune</option>
+                <option>Hyderabad</option>
+                <option>Chennai</option>
+              </select></label
+            >
+            <label
+              >Diet<select id="diet">
+                <option value="veg">Vegetarian</option>
+                <option value="jain">Jain</option>
+                <option value="nonveg">Non-vegetarian</option>
+                <option value="eggetarian">Eggetarian</option>
+              </select></label
+            >
+          </div>
+          <label
+            >Sample address<input
+              id="address"
+              value="City centre"
+              maxlength="160"
+          /></label>
+          <div class="pair">
+            <label
+              >Latitude<input
+                type="number"
+                step="any"
+                min="-90"
+                max="90"
+                id="lat"
+                placeholder="Optional" /></label
+            ><label
+              >Longitude<input
+                type="number"
+                step="any"
+                min="-180"
+                max="180"
+                id="lng"
+                placeholder="Optional"
+            /></label>
+          </div>
+          <label
+            >Budget in ₹<input
+              type="number"
+              id="budget"
+              min="1"
+              max="100000"
+              value="500"
+          /></label>
+          <fieldset>
+            <legend>Exclude allergens</legend>
+            <div id="allergies"></div>
+          </fieldset>
+          <p>
+            Use fictional details only. The city centre sets ETA unless you
+            enter coordinates. Saving resets this cart.
+          </p>
+        </div>
+        <div role="alert" id="error"></div>
+        <button class="primary">Continue</button>
+      </form>
+    </dialog>
+  </body>
+</html>

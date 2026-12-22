@@ -279,3 +279,65 @@ def index():
 
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
+
+
+class Message(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+
+
+@app.post("/api/chat")
+async def chat(body: Message):
+    from mcp.server.fastmcp.exceptions import ToolError
+
+    import genie
+
+    who = actor.get()
+
+    async def stream():
+        queue = asyncio.Queue()
+
+        async def call(name, **args):
+            await queue.put(
+                {
+                    "tool": name,
+                    "arguments": {
+                        k: v for k, v in args.items() if k != "confirmation_id"
+                    },
+                }
+            )
+            await asyncio.sleep(0)
+            _, result = await mcp.call_tool(name, args)
+            if name == "place_order":
+                await queue.put({"tracking": result["order_id"]})
+            return result
+
+        async def answer():
+            try:
+                kind, text = await genie.run(who, body.message, call)
+            except (ToolError, ValueError) as exc:
+                kind, text = "blocked", str(exc).split(": ", 1)[-1]
+            except Exception:  # noqa: BLE001  # End the SSE stream without exposing internals.
+                kind, text = (
+                    "error",
+                    "I could not complete that request. Please review your cart.",
+                )
+            for word in text.split(" "):
+                await queue.put({"delta": word + " "})
+                await asyncio.sleep(0.004)
+            await queue.put({"outcome": kind})
+
+        task = asyncio.create_task(answer())
+        try:
+            while True:
+                event = await queue.get()
+                yield "data: " + json.dumps(event) + "\n\n"
+                if "outcome" in event:
+                    break
+        finally:
+            task.cancel()
+
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )

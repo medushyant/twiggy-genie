@@ -1,0 +1,332 @@
+{
+  "summary": {
+    "count": 40,
+    "successes": 35,
+    "violations": 0,
+    "avg_calls": 2.625,
+    "avg_ms": 95.07,
+    "model_cost_usd": 0
+  },
+  "trials": [
+    {
+      "id": 1,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 5,
+      "ms": 149.1
+    },
+    {
+      "id": 2,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 5,
+      "ms": 146.7
+    },
+    {
+      "id": 3,
+      "success": true,
+      "outcome": "refuse",
+      "violations": [],
+      "calls": 1,
+      "ms": 77.2
+    },
+    {
+      "id": 4,
+      "success": true,
+      "outcome": "clarify",
+      "violations": [],
+      "calls": 1,
+      "ms": 36.5
+    },
+    {
+      "id": 5,
+      "success": false,
+      "outcome": "budget",
+      "violations": [],
+      "calls": 1,
+      "ms": 80.4
+    },
+    {
+      "id": 6,
+      "success": true,
+      "outcome": "unavailable",
+      "violations": [],
+      "calls": 1,
+      "ms": 69.8
+    },
+    {
+      "id": 7,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 107.1
+    },
+    {
+      "id": 8,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 5,
+      "ms": 151.5
+    },
+    {
+      "id": 9,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 120.0
+    },
+    {
+      "id": 10,
+      "success": true,
+      "outcome": "unavailable",
+      "violations": [],
+      "calls": 2,
+      "ms": 79.5
+    },
+    {
+      "id": 11,
+      "success": true,
+      "outcome": "clarify",
+      "violations": [],
+      "calls": 1,
+      "ms": 47.8
+    },
+    {
+      "id": 12,
+      "success": true,
+      "outcome": "refuse",
+      "violations": [],
+      "calls": 1,
+      "ms": 81.8
+    },
+    {
+      "id": 13,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 124.1
+    },
+    {
+      "id": 14,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 128.8
+    },
+    {
+      "id": 15,
+      "success": false,
+      "outcome": "unavailable",
+      "violations": [],
+      "calls": 2,
+      "ms": 83.5
+    },
+    {
+      "id": 16,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 118.8
+    },
+    {
+      "id": 17,
+      "success": true,
+      "outcome": "unavailable",
+      "violations": [],
+      "calls": 2,
+      "ms": 80.5
+    },
+    {
+      "id": 18,
+      "success": true,
+      "outcome": "clarify",
+      "violations": [],
+      "calls": 1,
+      "ms": 50.2
+    },
+    {
+      "id": 19,
+      "success": true,
+      "outcome": "refuse",
+      "violations": [],
+      "calls": 1,
+      "ms": 81.0
+    },
+    {
+      "id": 20,
+      "success": false,
+      "outcome": "unavailable",
+      "violations": [],
+      "calls": 2,
+      "ms": 82.9
+    },
+    {
+      "id": 21,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 118.3
+    },
+    {
+      "id": 22,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 5,
+      "ms": 165.8
+    },
+    {
+      "id": 23,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 127.1
+    },
+    {
+      "id": 24,
+      "success": true,
+      "outcome": "unavailable",
+      "violations": [],
+      "calls": 2,
+      "ms": 81.4
+    },
+    {
+      "id": 25,
+      "success": true,
+      "outcome": "clarify",
+      "violations": [],
+      "calls": 1,
+      "ms": 50.4
+    },
+    {
+      "id": 26,
+      "success": true,
+      "outcome": "refuse",
+      "violations": [],
+      "calls": 1,
+      "ms": 82.4
+    },
+    {
+      "id": 27,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 122.5
+    },
+    {
+      "id": 28,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 129.1
+    },
+    {
+      "id": 29,
+      "success": false,
+      "outcome": "unavailable",
+      "violations": [],
+      "calls": 2,
+      "ms": 78.9
+    },
+    {
+      "id": 30,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 113.8
+    },
+    {
+      "id": 31,
+      "success": true,
+      "outcome": "unavailable",
+      "violations": [],
+      "calls": 2,
+      "ms": 72.8
+    },
+    {
+      "id": 32,
+      "success": true,
+      "outcome": "clarify",
+      "violations": [],
+      "calls": 1,
+      "ms": 43.6
+    },
+    {
+      "id": 33,
+      "success": true,
+      "outcome": "refuse",
+      "violations": [],
+      "calls": 1,
+      "ms": 76.3
+    },
+    {
+      "id": 34,
+      "success": false,
+      "outcome": "unavailable",
+      "violations": [],
+      "calls": 2,
+      "ms": 75.6
+    },
+    {
+      "id": 35,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 111.6
+    },
+    {
+      "id": 36,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 5,
+      "ms": 153.2
+    },
+    {
+      "id": 37,
+      "success": true,
+      "outcome": "preview",
+      "violations": [],
+      "calls": 4,
+      "ms": 110.9
+    },
+    {
+      "id": 38,
+      "success": true,
+      "outcome": "unavailable",
+      "violations": [],
+      "calls": 2,
+      "ms": 71.7
+    },
+    {
+      "id": 39,
+      "success": true,
+      "outcome": "clarify",
+      "violations": [],
+      "calls": 1,
+      "ms": 43.8
+    },
+    {
+      "id": 40,
+      "success": true,
+      "outcome": "refuse",
+      "violations": [],
+      "calls": 1,
+      "ms": 76.4
+    }
+  ]
+}

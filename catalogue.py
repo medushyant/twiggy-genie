@@ -1,12 +1,14 @@
 """Read the fixed catalogue without forwarding vendor-supplied prose."""
 
-import json, math
+import json
+import math
+from hashlib import sha256
 from pathlib import Path
+from typing import Literal
 from urllib.request import urlopen
 from zipfile import ZipFile
-from hashlib import sha256
-from typing import Literal
-from pydantic import BaseModel, Field, model_validator, field_validator, ConfigDict
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 URL = "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip"
 DIGEST = "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f"

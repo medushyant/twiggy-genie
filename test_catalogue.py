@@ -1,4 +1,4 @@
-from catalogue import Profile, check, eta, dishes, restaurants
+from catalogue import Profile, check, dishes, eta, restaurants
 
 
 def test_integrity():

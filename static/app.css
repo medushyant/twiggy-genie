@@ -1,0 +1,342 @@
+:root {
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: #173b32;
+  background: #f8f7f1;
+  --green: #163e33;
+  --line: #dfdfd5;
+  --orange: #fc734c;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button,
+select,
+input:not([type="checkbox"]) {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: white;
+  padding: 11px 15px;
+  font-size: 14px;
+}
+button {
+  font-weight: 550;
+}
+button:hover {
+  border-color: #347668;
+  background: #f5f7eb;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.primary {
+  background: var(--green);
+  border: 0;
+  color: white;
+  padding: 14px 18px;
+}
+button.primary:hover {
+  background: #23634e;
+}
+header,
+.asideHead,
+footer,
+nav,
+.pair,
+.brand,
+#compose,
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  padding: 18px max(5vw, (100vw - 1190px)/2);
+}
+.brand {
+  font-size: 24px;
+  letter-spacing: -1px;
+  font-weight: 720;
+  gap: 6px;
+}
+.logo {
+  font-size: 34px;
+  color: var(--orange);
+  margin-right: 4px;
+}
+.brand em {
+  font: italic 26px Georgia;
+}
+main {
+  max-width: 1240px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  margin: auto;
+  padding: 32px 24px;
+  gap: 42px;
+}
+.conversation {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: calc(100svh - 154px);
+}
+#intro {
+  text-align: center;
+  margin: auto;
+  padding: 38px 8px;
+}
+svg {
+  width: 168px;
+}
+h1 {
+  font: normal clamp(38px, 4.1vw, 63px)/1.1 Georgia;
+  letter-spacing: -2px;
+  margin: 22px 0 12px;
+}
+p,
+details,
+footer,
+a {
+  color: #61746d;
+  line-height: 1.55;
+}
+#chips,
+#allergies {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#chips {
+  justify-content: center;
+  max-width: 490px;
+  margin: 28px auto 0;
+}
+#chips button {
+  border-radius: 24px;
+}
+#compose {
+  background: white;
+  border: 1px solid #cacfc5;
+  padding: 9px;
+  border-radius: 22px;
+  box-shadow: 0 5px 24px #23331f0a;
+}
+#compose input {
+  border: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+footer {
+  font-size: 12px;
+  margin: 11px 8px 0;
+}
+aside,
+dialog {
+  background: white;
+  border-radius: 24px;
+  padding: 25px;
+  border: 1px solid var(--line);
+  align-self: start;
+  color: inherit;
+}
+aside {
+  position: sticky;
+  top: 14px;
+}
+h2 {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+#count {
+  background: #fcdfca;
+  border-radius: 20px;
+  padding: 5px 11px;
+}
+aside p,
+details,
+aside a,
+dialog p {
+  font-size: 13px;
+  margin: 12px 0;
+}
+#items {
+  border-top: 1px dashed var(--line);
+  border-bottom: 1px dashed var(--line);
+  padding: 24px 0;
+  margin: 15px 0;
+  line-height: 1.5;
+}
+#items:empty:before {
+  content: "Your picks will appear here.";
+  color: #73817b;
+  font-size: 14px;
+}
+#preview,
+#clear,
+dialog button.primary {
+  width: 100%;
+  margin-top: 12px;
+}
+details {
+  margin: 20px 0 10px;
+}
+summary {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+#chat {
+  max-height: calc(100svh - 272px);
+  overflow: auto;
+  padding-right: 8px;
+  scrollbar-width: thin;
+}
+#chat:not(:empty) {
+  margin-bottom: auto;
+}
+#chat p {
+  color: var(--green);
+  background: white;
+  border-radius: 18px 18px 18px 2px;
+  max-width: 88%;
+  width: fit-content;
+  padding: 14px 18px;
+  margin: 8px 0 20px;
+  overflow-wrap: anywhere;
+}
+#chat p.mine {
+  margin-left: auto;
+  background: #e4edc9;
+  border-radius: 18px 18px 2px 18px;
+}
+#chat small {
+  display: block;
+  font: 12px monospace;
+  color: #5f7268;
+  margin: 6px 0;
+}
+#chat button {
+  margin: 0 5px 14px 0;
+}
+#tracker {
+  background: #ffeed7;
+  margin-top: 16px;
+  border-radius: 14px;
+  padding: 14px;
+  line-height: 1.6;
+  font-size: 14px;
+}
+dialog {
+  width: min(440px, 96vw);
+  max-height: 94svh;
+}
+dialog::backdrop {
+  background: #163e3366;
+}
+dialog label,
+fieldset {
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+  margin-top: 13px;
+}
+dialog input:not([type="checkbox"]),
+dialog select {
+  width: 100%;
+  margin-top: 5px;
+}
+.pair label {
+  width: 48%;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+}
+#allergies label {
+  margin-top: 5px;
+  font-weight: 450;
+}
+#error {
+  color: #9f2717;
+}
+#items small {
+  display: block;
+  color: #697770;
+}
+.line button {
+  padding: 5px 10px;
+}
+.line {
+  margin-top: 9px;
+}
+@media (max-width: 820px) {
+  main {
+    display: block;
+    padding: 15px;
+  }
+  .conversation {
+    min-height: auto;
+  }
+  aside {
+    margin-top: 24px;
+    position: static;
+  }
+  header {
+    padding: 12px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .brand em {
+    font-size: 20px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 9px;
+  }
+  #intro {
+    padding: 26px 0;
+  }
+  svg {
+    width: 108px;
+  }
+  #chat {
+    max-height: 52svh;
+  }
+  #compose {
+    gap: 4px;
+    padding: 6px;
+  }
+  #compose button,
+  #compose input {
+    padding: 10px;
+  }
+  footer {
+    font-size: 11px;
+  }
+}
