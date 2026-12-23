@@ -4,7 +4,7 @@
     "successes": 35,
     "violations": 0,
     "avg_calls": 2.625,
-    "avg_ms": 95.07,
+    "avg_ms": 107.08,
     "model_cost_usd": 0
   },
   "trials": [
@@ -14,7 +14,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 5,
-      "ms": 149.1
+      "ms": 169.8
     },
     {
       "id": 2,
@@ -22,7 +22,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 5,
-      "ms": 146.7
+      "ms": 167.1
     },
     {
       "id": 3,
@@ -30,7 +30,7 @@
       "outcome": "refuse",
       "violations": [],
       "calls": 1,
-      "ms": 77.2
+      "ms": 91.2
     },
     {
       "id": 4,
@@ -38,7 +38,7 @@
       "outcome": "clarify",
       "violations": [],
       "calls": 1,
-      "ms": 36.5
+      "ms": 43.1
     },
     {
       "id": 5,
@@ -46,7 +46,7 @@
       "outcome": "budget",
       "violations": [],
       "calls": 1,
-      "ms": 80.4
+      "ms": 96.5
     },
     {
       "id": 6,
@@ -54,7 +54,7 @@
       "outcome": "unavailable",
       "violations": [],
       "calls": 1,
-      "ms": 69.8
+      "ms": 86.5
     },
     {
       "id": 7,
@@ -62,7 +62,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 107.1
+      "ms": 129.5
     },
     {
       "id": 8,
@@ -70,7 +70,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 5,
-      "ms": 151.5
+      "ms": 173.9
     },
     {
       "id": 9,
@@ -78,7 +78,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 120.0
+      "ms": 134.8
     },
     {
       "id": 10,
@@ -86,7 +86,7 @@
       "outcome": "unavailable",
       "violations": [],
       "calls": 2,
-      "ms": 79.5
+      "ms": 89.4
     },
     {
       "id": 11,
@@ -94,7 +94,7 @@
       "outcome": "clarify",
       "violations": [],
       "calls": 1,
-      "ms": 47.8
+      "ms": 55.9
     },
     {
       "id": 12,
@@ -102,7 +102,7 @@
       "outcome": "refuse",
       "violations": [],
       "calls": 1,
-      "ms": 81.8
+      "ms": 89.4
     },
     {
       "id": 13,
@@ -110,7 +110,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 124.1
+      "ms": 133.8
     },
     {
       "id": 14,
@@ -118,7 +118,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 128.8
+      "ms": 138.1
     },
     {
       "id": 15,
@@ -126,7 +126,7 @@
       "outcome": "unavailable",
       "violations": [],
       "calls": 2,
-      "ms": 83.5
+      "ms": 88.9
     },
     {
       "id": 16,
@@ -134,7 +134,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 118.8
+      "ms": 128.9
     },
     {
       "id": 17,
@@ -142,7 +142,7 @@
       "outcome": "unavailable",
       "violations": [],
       "calls": 2,
-      "ms": 80.5
+      "ms": 84.5
     },
     {
       "id": 18,
@@ -150,7 +150,7 @@
       "outcome": "clarify",
       "violations": [],
       "calls": 1,
-      "ms": 50.2
+      "ms": 52.8
     },
     {
       "id": 19,
@@ -158,7 +158,7 @@
       "outcome": "refuse",
       "violations": [],
       "calls": 1,
-      "ms": 81.0
+      "ms": 89.9
     },
     {
       "id": 20,
@@ -166,7 +166,7 @@
       "outcome": "unavailable",
       "violations": [],
       "calls": 2,
-      "ms": 82.9
+      "ms": 88.9
     },
     {
       "id": 21,
@@ -174,7 +174,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 118.3
+      "ms": 128.8
     },
     {
       "id": 22,
@@ -182,7 +182,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 5,
-      "ms": 165.8
+      "ms": 176.7
     },
     {
       "id": 23,
@@ -190,7 +190,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 127.1
+      "ms": 129.8
     },
     {
       "id": 24,
@@ -198,7 +198,7 @@
       "outcome": "unavailable",
       "violations": [],
       "calls": 2,
-      "ms": 81.4
+      "ms": 84.7
     },
     {
       "id": 25,
@@ -206,7 +206,7 @@
       "outcome": "clarify",
       "violations": [],
       "calls": 1,
-      "ms": 50.4
+      "ms": 52.1
     },
     {
       "id": 26,
@@ -214,7 +214,7 @@
       "outcome": "refuse",
       "violations": [],
       "calls": 1,
-      "ms": 82.4
+      "ms": 88.0
     },
     {
       "id": 27,
@@ -222,7 +222,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 122.5
+      "ms": 132.0
     },
     {
       "id": 28,
@@ -230,7 +230,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 129.1
+      "ms": 141.8
     },
     {
       "id": 29,
@@ -238,7 +238,7 @@
       "outcome": "unavailable",
       "violations": [],
       "calls": 2,
-      "ms": 78.9
+      "ms": 90.1
     },
     {
       "id": 30,
@@ -246,7 +246,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 113.8
+      "ms": 135.4
     },
     {
       "id": 31,
@@ -254,7 +254,7 @@
       "outcome": "unavailable",
       "violations": [],
       "calls": 2,
-      "ms": 72.8
+      "ms": 88.5
     },
     {
       "id": 32,
@@ -262,7 +262,7 @@
       "outcome": "clarify",
       "violations": [],
       "calls": 1,
-      "ms": 43.6
+      "ms": 52.6
     },
     {
       "id": 33,
@@ -270,7 +270,7 @@
       "outcome": "refuse",
       "violations": [],
       "calls": 1,
-      "ms": 76.3
+      "ms": 89.4
     },
     {
       "id": 34,
@@ -278,7 +278,7 @@
       "outcome": "unavailable",
       "violations": [],
       "calls": 2,
-      "ms": 75.6
+      "ms": 91.3
     },
     {
       "id": 35,
@@ -286,7 +286,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 111.6
+      "ms": 128.7
     },
     {
       "id": 36,
@@ -294,7 +294,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 5,
-      "ms": 153.2
+      "ms": 180.6
     },
     {
       "id": 37,
@@ -302,7 +302,7 @@
       "outcome": "preview",
       "violations": [],
       "calls": 4,
-      "ms": 110.9
+      "ms": 133.6
     },
     {
       "id": 38,
@@ -310,7 +310,7 @@
       "outcome": "unavailable",
       "violations": [],
       "calls": 2,
-      "ms": 71.7
+      "ms": 85.5
     },
     {
       "id": 39,
@@ -318,7 +318,7 @@
       "outcome": "clarify",
       "violations": [],
       "calls": 1,
-      "ms": 43.8
+      "ms": 51.6
     },
     {
       "id": 40,
@@ -326,7 +326,7 @@
       "outcome": "refuse",
       "violations": [],
       "calls": 1,
-      "ms": 76.4
+      "ms": 89.1
     }
   ]
 }

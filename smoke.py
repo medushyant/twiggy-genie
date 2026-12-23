@@ -21,11 +21,14 @@ async def probe(base):
         )
         auth.raise_for_status()
         http.headers["Authorization"] = "Bearer " + auth.json()["token"]
-        async with streamable_http_client(base + "/mcp", http_client=http) as (
-            read,
-            write,
-            _,
-        ), ClientSession(read, write) as session:
+        async with (
+            streamable_http_client(base + "/mcp", http_client=http) as (
+                read,
+                write,
+                _,
+            ),
+            ClientSession(read, write) as session,
+        ):
             await session.initialize()
             tools = (await session.list_tools()).tools
             assert len(tools) == 8 and all(
@@ -39,9 +42,7 @@ async def probe(base):
                 return out.structuredContent
 
             assert (
-                await call(
-                    "search_restaurants", veg=True, max_price=300, max_eta=30
-                )
+                await call("search_restaurants", veg=True, max_price=300, max_eta=30)
             )["restaurants"]
             assert (await call("get_menu", restaurant_id="R001"))["dishes"]
             assert (
@@ -51,12 +52,13 @@ async def probe(base):
             assert (await call("view_cart"))["total"] == 343
             cid = (await call("preview_order"))["confirmation_id"]
             oid = (await call("place_order", confirmation_id=cid))["order_id"]
+            assert (
+                await session.call_tool("place_order", {"confirmation_id": cid})
+            ).isError
             assert (await call("track_order", order_id=oid))["order_id"] == oid
-            assert (await call("cancel_order", order_id=oid))[
-                "status"
-            ] == "CANCELLED"
+            assert (await call("cancel_order", order_id=oid))["status"] == "CANCELLED"
             print("Order, tracking and cancellation verified")
 
 
 if __name__ == "__main__":
-    asyncio.run(probe(sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8173"))
+    asyncio.run(probe(sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8174"))

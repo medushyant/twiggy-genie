@@ -76,9 +76,10 @@ def add_to_cart(
     quantity: Annotated[int, Field(ge=0, le=100)] = 1,
     mode: Literal["add", "set", "swap", "clear"] = "add",
     replace_id: str | None = None,
+    limits: s.CartRules | None = None,
 ) -> s.Cart:
     """Add portions. Set quantity zero in set mode to remove. Swap replaces replace_id atomically."""
-    return s.update(actor.get(), dish_id, quantity, mode, replace_id)
+    return s.update(actor.get(), dish_id, quantity, mode, replace_id, limits)
 
 
 @mcp.tool()

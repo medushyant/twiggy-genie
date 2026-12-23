@@ -91,7 +91,7 @@ def limits(q):
         ):
             out.setdefault("exclude", []).append(tag)
     if re.search(r"\b(?:no|without|avoid) nuts?\b", q):
-        out["exclude"] = ["tree_nut", "peanut"]
+        out["exclude"] = sorted(set(out.get("exclude", [])) | {"tree_nut", "peanut"})
     if re.search(r"(?<!non )(?<!non-)\b(?:veg|vegetarian|shakahari|jain)\b", q):
         out["veg"] = True
     if "jain" in q:
@@ -235,7 +235,25 @@ async def run(uid, message, call):
     f = limits(q)
     if n < 1 or n > 100:
         return "clarify", "How many servings between 1 and 100?"
-    budget = min(p.budget, f.pop("budget", p.budget))
+    if re.search(r"\bnon[ -]?veg(?:etarian)?\b", q):
+        if p.diet != "nonveg":
+            return (
+                "refuse",
+                "Your profile excludes meat. Would you like a vegetarian option?",
+            )
+        meat_only = True
+    else:
+        meat_only = False
+    if f.get("budget", 1) < 1 or f.get("max_eta", 1) < 1:
+        return "clarify", "What positive price and delivery time should I use?"
+    budget = min(cart["budget"], f.pop("budget", p.budget))
+    rules = store.chat_rules(uid).combined(
+        store.CartRules(
+            budget=budget,
+            **{k: v for k, v in f.items() if k in store.CartRules.model_fields},
+        )
+    )
+    f.update(rules.model_dump(exclude={"budget"}))
     remaining = (
         budget - cart["total"] + (target["quantity"] * target["price"] if target else 0)
     )
@@ -263,6 +281,8 @@ async def run(uid, message, call):
                 "I can’t find that restaurant in this catalogue. Would you like a nearby alternative?",
             )
         f["query"] = vendor[1]
+    elif re.search(r"\bfrom\s+", q):
+        return "clarify", "Which restaurant name and number should I use?"
     if target and "less spicy" in q:
         f["max_spice"] = target["spice_level"] - 1
         if not f["max_spice"]:
@@ -278,7 +298,7 @@ async def run(uid, message, call):
         or food
         or swap
         or re.search(
-            r"\b(veg|vegetarian|jain|spicy|lunch|dinner|breakfast|mild|light|teekha|tikha)\b",
+            r"\b(veg|nonveg|vegetarian|jain|spicy|lunch|dinner|breakfast|mild|light|teekha|tikha)\b",
             q,
         )
     ):
@@ -301,6 +321,9 @@ async def run(uid, message, call):
         for k in results["restaurants"]
         for i in k["dishes"]
         if (not target or target["dish_id"] != i["dish_id"])
+        and (not meat_only or i["veg_type"] == "nonveg")
+        and (not vendor or i["restaurant"].lower() == vendor[1])
+        and (not vendor or not food or food in CUISINES or food in i["name"].lower())
         and (
             not items
             or (target and len(items) == 1)
@@ -324,5 +347,6 @@ async def run(uid, message, call):
         quantity=n,
         mode="swap" if target else "add",
         replace_id=target["dish_id"] if target else None,
+        limits=rules.model_dump(),
     )
     return await show()

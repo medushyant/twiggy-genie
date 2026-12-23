@@ -40,6 +40,8 @@ def setup():
           id INTEGER PRIMARY KEY, login TEXT UNIQUE, pw TEXT, profile TEXT NOT NULL,
           cart TEXT DEFAULT '{}', preview TEXT, expires REAL, extra INTEGER DEFAULT 0,
           chat_preview TEXT);
+        CREATE TABLE IF NOT EXISTS cart_rules(
+          uid INTEGER PRIMARY KEY REFERENCES users(id), rules TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS sessions(
           digest TEXT PRIMARY KEY, uid INTEGER REFERENCES users(id), expires REAL);
         CREATE TABLE IF NOT EXISTS orders(
@@ -108,6 +110,7 @@ def profile(uid):
 
 def change(uid, p):
     with tx() as db:
+        db.execute("DELETE FROM cart_rules WHERE uid=?", (uid,))
         db.execute(
             "UPDATE users SET profile=?,cart='{}',preview=null,chat_preview=null WHERE id=?",
             (p.model_dump_json(), uid),
@@ -237,7 +240,39 @@ def search(p, f):
     return Results(restaurants=sorted(found, key=lambda x: (-x.rating, x.eta_minutes)))
 
 
-def snapshot(p, cart):
+class CartRules(BaseModel):
+    """Temporary limits can only tighten a cart. Clear it to start a fresh request."""
+
+    model_config = ConfigDict(extra="forbid")
+    budget: int = Field(100000, ge=1, le=100000)
+    exclude: list[str] = Field(default_factory=list)
+    veg: bool = False
+    jain: bool = False
+    max_eta: int = Field(10000, ge=1)
+
+    def combined(self, other):
+        return CartRules(
+            budget=min(self.budget, other.budget),
+            max_eta=min(self.max_eta, other.max_eta),
+            exclude=sorted(set(self.exclude + other.exclude)),
+            veg=self.veg or other.veg,
+            jain=self.jain or other.jain,
+        )
+
+
+def constraints(db, uid):
+    r = db.execute("SELECT rules FROM cart_rules WHERE uid=?", (uid,)).fetchone()
+    return CartRules.model_validate_json(r[0]) if r else CartRules()
+
+
+def chat_rules(uid):
+    with tx(False) as db:
+        return constraints(db, uid)
+
+
+def snapshot(p, cart, rules=None):
+    rules = rules or CartRules()
+    p = p.model_copy(update={"budget": min(p.budget, rules.budget)})
     items = []
     for key, n in cart.items():
         if key not in dishes:
@@ -248,7 +283,21 @@ def snapshot(p, cart):
             raise ValueError(err)
         if not 1 <= n <= 100:
             raise ValueError("Choose 1 to 100 portions")
-        items.append(item(p, d, n))
+        line = item(p, d, n)
+        if (
+            (rules.veg or rules.jain)
+            and line.veg_type != "veg"
+            or rules.jain
+            and not line.jain_friendly
+        ):
+            raise ValueError("This cart conflicts with the requested diet.")
+        if set(line.allergens).intersection(rules.exclude):
+            raise ValueError(
+                "This cart conflicts with the requested allergen exclusions."
+            )
+        if line.eta_minutes > rules.max_eta:
+            raise ValueError("This order would arrive later than requested.")
+        items.append(line)
     if len({x.restaurant_id for x in items}) > 1:
         raise ValueError("One kitchen per cart. Clear or swap first.")
     total = sum(i.quantity * i.price for i in items)
@@ -265,7 +314,7 @@ def snapshot(p, cart):
     )
 
 
-def update(uid, dish_id="", quantity=1, mode="add", replace_id=None):
+def update(uid, dish_id="", quantity=1, mode="add", replace_id=None, limits=None):
     with tx() as db:
         u = user(db, uid)
         cart = json.loads(u["cart"])
@@ -284,8 +333,20 @@ def update(uid, dish_id="", quantity=1, mode="add", replace_id=None):
                 cart[dish_id] = quantity + (
                     cart.get(dish_id, 0) if mode in ("add", "swap") else 0
                 )
-        result = snapshot(Profile.model_validate_json(u["profile"]), cart)
+        rules = constraints(db, uid)
+        if limits:
+            rules = rules.combined(limits)
+        if not cart:
+            rules = CartRules()
+        result = snapshot(Profile.model_validate_json(u["profile"]), cart, rules)
         if mode != "view":
+            if cart:
+                db.execute(
+                    "INSERT OR REPLACE INTO cart_rules VALUES (?,?)",
+                    (uid, rules.model_dump_json()),
+                )
+            else:
+                db.execute("DELETE FROM cart_rules WHERE uid=?", (uid,))
             db.execute(
                 "UPDATE users SET cart=?,preview=null,chat_preview=null,extra=0 WHERE id=?",
                 (json.dumps(cart), uid),
@@ -297,7 +358,9 @@ def preview(uid):
     with tx() as db:
         u = user(db, uid)
         result = snapshot(
-            Profile.model_validate_json(u["profile"]), json.loads(u["cart"])
+            Profile.model_validate_json(u["profile"]),
+            json.loads(u["cart"]),
+            constraints(db, uid),
         )
         if not result.items:
             raise ValueError("Your cart is empty")
@@ -316,13 +379,16 @@ def place(uid, cid, confirmed_again=False):
         if not cid or u["preview"] != cid or time.time() >= u["expires"]:
             raise ValueError("Confirmation invalid or expired. Preview again.")
         result = snapshot(
-            Profile.model_validate_json(u["profile"]), json.loads(u["cart"])
+            Profile.model_validate_json(u["profile"]),
+            json.loads(u["cart"]),
+            constraints(db, uid),
         )
         if not result.items:
             raise ValueError("Empty cart")
         if result.needs_extra_confirmation and not (u["extra"] and confirmed_again):
             db.execute("UPDATE users SET extra=1 WHERE id=?", (uid,))
         else:
+            db.execute("DELETE FROM cart_rules WHERE uid=?", (uid,))
             oid = secrets.token_hex(8)
             now = time.time()
             db.execute(
@@ -378,5 +444,7 @@ def chat_preview(uid, cid=None):
         if cid is not None:
             if cid and r["preview"] != cid:
                 raise ValueError("Cart changed. Preview again.")
+            if not cid and r["chat_preview"] and r["preview"] == r["chat_preview"]:
+                db.execute("UPDATE users SET preview=null,extra=0 WHERE id=?", (uid,))
             db.execute("UPDATE users SET chat_preview=? WHERE id=?", (cid, uid))
         return r["chat_preview"], bool(r["extra"])

@@ -91,6 +91,7 @@ async function render() {
         if (busy) return;
         try {
           await api("cart", { dish_id: i.dish_id, mode: "set", quantity: q });
+          document.querySelectorAll("#chat button").forEach((b) => (b.disabled = true));
           await render();
         } catch (e) {
           showError(e);
@@ -270,6 +271,7 @@ $("mic").onclick = () => {
   sr.start();
 };
 const ready = (async () => {
+  const restoring = Boolean(token);
   try {
     if (!token) {
       token = (
@@ -280,7 +282,7 @@ const ready = (async () => {
     current = await api("profile");
     await render();
   } catch (e) {
-    if (!token) return location.reload();
+    if (restoring && !token) return location.reload();
     showError(e);
   }
 })();

@@ -98,3 +98,26 @@ def test_login():
         assert c.get("/api/restaurants?veg=true").status_code == 200
         assert c.post("/api/logout").status_code == 200
         assert c.get("/api/cart").status_code == 401
+
+
+def test_simulator_and_late_cancel(monkeypatch):
+    uid = account()
+    s.update(uid, "D0001")
+    order = s.place(uid, s.preview(uid).confirmation_id)
+    for i, expected in enumerate(s.STAGES):
+        now = order.placed_at + i * s.STEP + 0.01
+        monkeypatch.setattr(s.time, "time", lambda t=now: t)
+        assert s.track(uid, order.order_id).status == expected
+        if i >= 2:
+            with pytest.raises(ValueError, match="window closed"):
+                s.track(uid, order.order_id, True)
+
+
+def test_decline_revokes_preview_at_storage_layer():
+    uid = account()
+    s.update(uid, "D0001")
+    cid = s.preview(uid).confirmation_id
+    s.chat_preview(uid, cid)
+    s.chat_preview(uid, "")
+    with pytest.raises(ValueError, match="invalid or expired"):
+        s.place(uid, cid)
