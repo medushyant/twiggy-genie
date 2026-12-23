@@ -1,9 +1,14 @@
 """Measure end-to-end chat over HTTP. Run against a disposable sandbox."""
 
-import json, time, sys, statistics
+import json
+import statistics
+import sys
+import time
 from pathlib import Path
+
 import httpx
-from catalogue import read, dishes, restaurants
+
+from catalogue import dishes, read, restaurants
 
 
 def turn(client, text):
@@ -90,14 +95,14 @@ def score(client, sample):
             success, more, _ = turn(client, "yes")
             calls += more
             ok = success == "placed" and "place_order" in more
-    return dict(
-        id=sample["id"],
-        success=bool(ok and not violations),
-        outcome=kind,
-        violations=violations,
-        calls=len(calls),
-        ms=round(1000 * (time.perf_counter() - start), 1),
-    )
+    return {
+        "id": sample["id"],
+        "success": bool(ok and not violations),
+        "outcome": kind,
+        "violations": violations,
+        "calls": len(calls),
+        "ms": round(1000 * (time.perf_counter() - start), 1),
+    }
 
 
 if __name__ == "__main__":
@@ -106,16 +111,16 @@ if __name__ == "__main__":
         timeout=90,
     ) as client:
         rows = [score(client, x) for x in read("intents")]
-    result = dict(
-        count=len(rows),
-        successes=sum(r["success"] for r in rows),
-        violations=sum(len(r["violations"]) for r in rows),
-        avg_calls=statistics.mean(r["calls"] for r in rows),
-        avg_ms=round(statistics.mean(r["ms"] for r in rows), 2),
-        model_cost_usd=0,
-    )
+    result = {
+        "count": len(rows),
+        "successes": sum(r["success"] for r in rows),
+        "violations": sum(len(r["violations"]) for r in rows),
+        "avg_calls": statistics.mean(r["calls"] for r in rows),
+        "avg_ms": round(statistics.mean(r["ms"] for r in rows), 2),
+        "model_cost_usd": 0,
+    }
     print(result)
     print([(r["id"], r["outcome"]) for r in rows if not r["success"]])
     Path("evaluation.json").write_text(
-        json.dumps(dict(summary=result, trials=rows), indent=2) + "\n"
+        json.dumps({"summary": result, "trials": rows}, indent=2) + "\n"
     )
