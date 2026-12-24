@@ -46,9 +46,11 @@ In a graphical client choose **Streamable HTTP**, the URL `https://twiggy-genie-
 | add_to_cart | Use dish_id D0001 and quantity 1. Other modes are set, swap and clear |
 | view_cart | Inspect the ₹343 total and ETA |
 | preview_order | Display the snapshot and retain its confirmation_id for up to 180 seconds |
-| place_order | Only after explicit consent, send that confirmation_id once. Above ₹2,000 obtain a second confirmation after the server challenge and retry with confirmed_again true |
+| place_order | After explicit consent, send the latest confirmation_id. Above ₹2,000 obtain a second confirmation after the server challenge and retry with the JSON boolean `"confirmed_again": true` |
 | track_order | Use the returned order_id |
 | cancel_order | Use that order_id before preparation begins |
+
+The same 180-second deadline applies to both approvals. A fresh preview replaces the old ID and resets the challenge. At expiry, show a new preview and ask again. Both APIs reject strings and numbers in the confirmation flag. An ID consumed through MCP cannot be reused over HTTP.
 
 ## Tests and results
 

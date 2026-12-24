@@ -385,7 +385,9 @@ def place(uid, cid, confirmed_again=False):
         )
         if not result.items:
             raise ValueError("Empty cart")
-        if result.needs_extra_confirmation and not (u["extra"] and confirmed_again):
+        if result.needs_extra_confirmation and not (
+            u["extra"] and confirmed_again is True
+        ):
             db.execute("UPDATE users SET extra=1 WHERE id=?", (uid,))
         else:
             db.execute("DELETE FROM cart_rules WHERE uid=?", (uid,))

@@ -50,7 +50,13 @@ async def probe(base):
             ).isError
             await call("add_to_cart", dish_id="D0001")
             assert (await call("view_cart"))["total"] == 343
+            old = (await call("preview_order"))["confirmation_id"]
             cid = (await call("preview_order"))["confirmation_id"]
+            assert old != cid
+            for invalid in ({}, {"confirmation_id": old}):
+                assert (await session.call_tool("place_order", invalid)).isError
+            assert (await call("view_cart"))["total"] == 343
+            print("Missing and superseded confirmations rejected")
             oid = (await call("place_order", confirmation_id=cid))["order_id"]
             assert (
                 await session.call_tool("place_order", {"confirmation_id": cid})

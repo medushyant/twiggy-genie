@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 
 import store as s
 from catalogue import Profile, restaurants
@@ -95,7 +95,7 @@ def preview_order() -> s.Preview:
 
 
 @mcp.tool()
-def place_order(confirmation_id: str, confirmed_again: bool = False) -> s.Order:
+def place_order(confirmation_id: str, confirmed_again: StrictBool = False) -> s.Order:
     """Only after approval. Above INR 2000 ask twice and pass confirmed_again on the retry."""
     return s.place(actor.get(), confirmation_id, confirmed_again)
 
@@ -230,7 +230,7 @@ app.post("/api/orders/preview")(preview_order)
 
 class Approval(BaseModel):
     confirmation_id: str
-    confirmed_again: bool = False
+    confirmed_again: StrictBool = False
 
 
 @app.post("/api/orders")
