@@ -9,7 +9,7 @@
   </head>
   <body>
     <header>
-      <div class="brand"><span class="logo">✳</span>Twiggy <em>Genie</em></div>
+      <h1 class="brand"><span class="logo" aria-hidden="true">✳</span>Twiggy <em>Genie</em></h1>
       <nav>
         <button id="profile">Delivery profile</button
         ><button id="logout" hidden>Log out</button>
@@ -49,7 +49,7 @@
               d="M22 15l5 12 12 5-12 4-5 13-4-13-13-4 13-5zM131 0l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"
             />
           </svg>
-          <h1>What are you craving?</h1>
+          <h2>What are you craving?</h2>
           <p>Tell me a dish, a budget or how much time you have.</p>
           <div id="chips">
             <button>Spicy veg under ₹300</button
@@ -57,7 +57,7 @@
             ><button>Suggest something</button>
           </div>
         </article>
-        <div id="chat" role="log" aria-label="Order conversation"></div>
+        <div id="chat" role="log" tabindex="0" aria-label="Order conversation"></div>
         <form id="compose">
           <input
             id="prompt"
@@ -70,7 +70,7 @@
             type="button"
             id="mic"
             title="Dictate message"
-            aria-label="Dictate message"
+            aria-label="Mic · Dictate message"
           >
             Mic</button
           ><button class="primary" aria-label="Send">Send ↑</button>
@@ -100,10 +100,10 @@
         <a href="/docs" target="_blank" rel="noopener">Commerce API ↗</a>
       </aside>
     </main>
-    <dialog id="settings">
+    <dialog id="settings" aria-labelledby="profile-title">
       <form id="prefs">
         <div class="asideHead">
-          <h2>Delivery profile</h2>
+          <h2 id="profile-title">Delivery profile</h2>
           <button type="button" id="close" aria-label="Close">×</button>
         </div>
         <label id="modeLabel"

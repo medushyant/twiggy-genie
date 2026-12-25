@@ -281,8 +281,14 @@ const ready = (async () => {
     }
     current = await api("profile");
     await render();
-  } catch (e) {
+  } catch {
     if (restoring && !token) return location.reload();
-    showError(e);
+    $("intro").hidden = $("compose").hidden = true;
+    node(
+      "p",
+      "Could not load your delivery profile or cart. Check your connection and try again.",
+      $("chat"),
+    );
+    button("Retry", () => location.reload(), $("chat")).className = "primary";
   }
 })();

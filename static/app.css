@@ -113,7 +113,7 @@ main {
 svg {
   width: 168px;
 }
-h1 {
+#intro h2 {
   font: normal clamp(38px, 4.1vw, 63px)/1.1 Georgia;
   letter-spacing: -2px;
   margin: 22px 0 12px;
@@ -138,6 +138,9 @@ a {
 }
 #chips button {
   border-radius: 24px;
+}
+#compose[hidden] {
+  display: none;
 }
 #compose {
   background: white;
@@ -194,7 +197,7 @@ dialog p {
 }
 #items:empty:before {
   content: "Your picks will appear here.";
-  color: #73817b;
+  color: #56685f;
   font-size: 14px;
 }
 #preview,
