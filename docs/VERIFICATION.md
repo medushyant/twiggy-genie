@@ -6,7 +6,7 @@ The [live application](https://twiggy-genie-wrlg.onrender.com) simulates orderin
 
 A fresh guest selected **Spicy veg under ₹300** and received a ₹114 preview. The hosted browser flow then placed and cancelled the simulation. A separate session checked quantity changes, a failed edit, re-preview and decline. In that second path two servings cost ₹228. A third would exceed the cap. The earlier preview no longer allowed an order.
 
-Run from the project root with the Python environment active. The smoke test creates one disposable user and a simulated order on the named service.
+Run from the project root with the Python environment active. The smoke test creates two disposable users and one simulated order on the named service. On 27 December the second SDK client saw an empty cart and could neither use the first user’s approval nor track or cancel the first user’s order. The owner could still place, track and cancel it.
 
 ```sh
 python -m pytest -q
