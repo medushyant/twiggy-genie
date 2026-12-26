@@ -96,6 +96,7 @@ async function render() {
     function change(q) {
       return async () => {
         if (busy) return;
+        setBusy(true);
         try {
           await api("cart", { dish_id: i.dish_id, mode: "set", quantity: q });
           document
@@ -104,6 +105,8 @@ async function render() {
           await render();
         } catch (e) {
           showError(e);
+        } finally {
+          setBusy(false);
         }
       };
     }
@@ -116,6 +119,16 @@ async function render() {
   $("preview").disabled = !v.total;
   $("clear").hidden = !v.total;
 }
+// An SSE status can arrive while chat is still refreshing the cart.
+// Never offer an enabled cancel action if send() would discard it.
+function setBusy(value) {
+  busy = value;
+  const cancel = $("tracker").querySelector("button");
+  if (cancel) cancel.disabled = value;
+  $("compose").querySelector(".primary").disabled = value;
+  $("chat").setAttribute("aria-busy", String(value));
+}
+
 async function track(id) {
   stream?.abort();
   stream = new AbortController();
@@ -129,7 +142,11 @@ async function track(id) {
         node("small", "Delivery update   /   " + msg, $("chat"));
         scrollChat();
         if (["ACCEPTED", "PLACED"].includes(evt.status))
-          button("Cancel order", () => send("cancel order"), $("tracker"));
+          button(
+            "Cancel order",
+            () => send("cancel order"),
+            $("tracker"),
+          ).disabled = busy;
       },
     );
   } catch (e) {
@@ -139,7 +156,7 @@ async function track(id) {
 async function send(text) {
   if (!text.trim() || busy) return;
   document.querySelectorAll("#chat button").forEach((b) => (b.disabled = true));
-  busy = true;
+  setBusy(true);
   $("prompt").value = "";
   openChat();
   const chat = $("chat");
@@ -180,7 +197,7 @@ async function send(text) {
   } catch (e) {
     showError(e);
   } finally {
-    busy = false;
+    setBusy(false);
     scrollChat();
     $("prompt").focus({ preventScroll: true });
   }
@@ -504,7 +521,7 @@ function showMenu(k) {
       "Add +",
       async () => {
         if (busy) return;
-        busy = true;
+        setBusy(true);
         add.disabled = true;
         try {
           await api("cart", { dish_id: d.dish_id });
@@ -527,7 +544,7 @@ function showMenu(k) {
           if (!$("menu").open) showError(e);
           else $("menuError").textContent = e.message;
         } finally {
-          busy = false;
+          setBusy(false);
           add.disabled = false;
         }
       },

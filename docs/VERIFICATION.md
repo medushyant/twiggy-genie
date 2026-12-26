@@ -2,6 +2,19 @@
 
 The [live application](https://twiggy-genie-wrlg.onrender.com) simulates ordering. Use fictional account and delivery details. The [README](../README.md) covers startup, login, bearer tokens and MCP Inspector. [Architecture](../ARCHITECTURE.md) explains where the checks run.
 
+## Browser regression check on 27 December 2026
+
+Order tracking may report PLACED before the cart finishes refreshing. A fast click used to send a cancellation while the chat was busy and lose it. The button now stays disabled until the chat can accept another action. The optional [browser check](../check-ui.cjs) holds the cart request, checks the disabled state, releases it and verifies that the simulated order is cancelled. It runs in a new guest session. The Python web server has no Node dependency.
+
+With the app running locally on port 8174, install Playwright in a temporary directory.
+
+```sh
+tools_dir="$(mktemp -d)"
+npm install --prefix "$tools_dir" playwright@1.66.1
+"$tools_dir/node_modules/.bin/playwright" install chromium
+NODE_PATH="$tools_dir/node_modules" node check-ui.cjs
+```
+
 ## Browser and transport checks on 26 December 2026
 
 A fresh guest selected **Spicy veg under ₹300** and received a ₹114 preview. The hosted browser flow then placed and cancelled the simulation. A separate session checked quantity changes, a failed edit, re-preview and decline. In that second path two servings cost ₹228. A third would exceed the cap. The earlier preview no longer allowed an order.
