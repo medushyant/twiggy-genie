@@ -68,7 +68,10 @@ async function render() {
   const v = await api("cart");
   $("items").replaceChildren();
   $("count").textContent = v.items.reduce((s, i) => s + i.quantity, 0);
-  document.querySelector("#cartLink b").textContent = $("count").textContent;
+  const count = $("count").textContent;
+  document.querySelector("#cartLink b").textContent = count;
+  $("cartLink").ariaLabel =
+    "View cart " + count + (count === "1" ? " item" : " items");
   $("delivery").textContent = [
     current.city,
     current.diet,

@@ -430,7 +430,7 @@ header button,
 }
 .photo {
   display: block;
-  background: url(plates.webp) 0 0 / 300% 300%;
+  background: #f2e8de url(plates.webp) 0 0 / 300% 300%;
   position: relative;
   transition: transform 0.18s ease-out;
 }
@@ -701,6 +701,10 @@ header button,
   #profile:before {
     display: none;
   }
+  #profile {
+    white-space: nowrap;
+    padding-inline: 3px;
+  }
   #cartLink {
     padding: 8px;
     gap: 4px;
@@ -760,6 +764,7 @@ header button,
     padding-top: 19px;
   }
   .filters {
+    justify-content: flex-start;
     gap: 5px;
   }
   .filters > *:is(button, select) {
@@ -820,5 +825,22 @@ header button,
   }
   #chips button {
     background: #892608;
+  }
+}
+
+@media (max-width: 350px) {
+  header {
+    padding-inline: 9px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .brand img {
+    width: 27px;
+    height: 27px;
+  }
+  .filters > *:is(button, select) {
+    padding-inline: 5px;
+    letter-spacing: -0.03em;
   }
 }
