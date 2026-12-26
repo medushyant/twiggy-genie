@@ -23,6 +23,20 @@ python -m uvicorn server:app --host 127.0.0.1 --port 8174
 
 See [.env.example](.env.example) for optional environment variables. Export settings before starting the process or supply a local file with `--env-file .env`. For another reverse proxy, specify the external hostname in PUBLIC_HOST. [Render configuration](render.yaml) uses its supplied port and hostname.
 
+## Diagnose a running service
+
+Before creating any test accounts, use these read-only checks. For the local service, change `BASE` to `http://127.0.0.1:8174`.
+
+```sh
+BASE=https://twiggy-genie-wrlg.onrender.com
+curl -fsS --max-time 120 "$BASE/api/health"
+curl -i --max-time 120 "$BASE/api/cart"
+```
+
+The health route needs no token and should return `{"ok":true,"restaurants":120,"dishes":3000}` once the service is ready. On the hosted free instance, the first visit may show Render's startup page; wait until health returns JSON before running the MCP inspector or smoke test.
+
+The second request intentionally has no bearer header. Expect HTTP 401, `WWW-Authenticate: Bearer` and `{"detail":"Bearer token required"}`. This checks the protection of the cart without creating or modifying an account. If it occurs in an authenticated request, verify that your client uses the current token, not a logged-out or expired session. An HTTP 422 from a commerce operation is a separate rejection; read its JSON `detail` before attempting another edit or checkout. A working health response does not by itself prove authenticated ordering or checkout behavior; use the smoke test for that.
+
 ## Test an MCP client
 
 Each POST to `/api/eval/token` creates a **new user**. The response contains a single token. Keep the value private and set it as the bearer header on every request. Supported diet values are veg, jain, eggetarian and nonveg. Use Bengaluru, Chennai, Delhi, Hyderabad, Mumbai or Pune.
