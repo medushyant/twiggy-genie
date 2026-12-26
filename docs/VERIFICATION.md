@@ -1,0 +1,40 @@
+# How to check Twiggy Genie
+
+The [live application](https://twiggy-genie-wrlg.onrender.com) simulates ordering. Use fictional account and delivery details. The [README](../README.md) covers startup, login, bearer tokens and MCP Inspector. [Architecture](../ARCHITECTURE.md) explains where the checks run.
+
+## Browser and transport checks on 26 December 2026
+
+A fresh guest selected **Spicy veg under ₹300** and received a ₹114 preview. The hosted browser flow then placed and cancelled the simulation. A separate session checked quantity changes, a failed edit, re-preview and decline. In that second path two servings cost ₹228. A third would exceed the cap. The earlier preview no longer allowed an order.
+
+Run from the project root with the Python environment active. The smoke test creates one disposable user and a simulated order on the named service.
+
+```sh
+python -m pytest -q
+python smoke.py https://twiggy-genie-wrlg.onrender.com
+```
+
+| Check | Evidence and expected outcome |
+| --- | --- |
+| Catalogue and profile | [Catalogue tests](../test_catalogue.py) validate the supplied records. Vendor descriptions are excluded from planning. The profile and temporary limits constrain the cart. |
+| Multi-turn chat | [Chat tests](../test_chat.py) check quantity limits, exclusions and consent. Adding **in 30 minutes** to the original request selects a different ₹272 option. A second serving is blocked in that case. |
+| Remote tools | [Official SDK smoke test](../smoke.py) discovered eight typed tools over Streamable HTTP. It rejected a disallowed dish, missing and superseded confirmations, and reuse of a spent confirmation. A valid order could be tracked and cancelled. |
+| Ownership and expiry | [Checkout tests](../test_checkout.py) check another user's access, stale previews, the 180-second deadline, concurrent placement and late cancellation. A ₹2,058 order exercises the second approval. |
+| Order status | Leave a simulated order active to follow PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED. Only the first two stages permit cancellation. |
+
+## Interpreting the sample run
+
+[The scorer](../evaluate.py) creates isolated profiles and calls the HTTP chat endpoint. It compares the resulting actions and cart with the catalogue and intent conditions. Use a local service for the full run. The command writes [evaluation.json](../evaluation.json).
+
+```sh
+python evaluate.py http://127.0.0.1:8174
+```
+
+A fresh local run reproduced 35 successful tasks in 40 and zero measured constraint violations. A safe refusal can still miss a task's requested outcome.
+
+| Case | Why the expected result was unavailable |
+| --- | --- |
+| 5 | Ten paneer biryanis would exceed the ₹400 budget in Pune. The request stops before any additional approval. |
+| 15 and 29 | No eligible chicken biryani matched the respective Delhi and Pune requests. |
+| 20 and 34 | No eligible dessert kitchen matched the price and profile in Mumbai and Hyderabad. |
+
+The planner handles a bounded set of phrases. This evaluation measures those samples, including repeated patterns. It cannot establish accuracy on arbitrary speech. The next improvement would be to offer an eligible alternative and ask the user to choose before editing the cart.

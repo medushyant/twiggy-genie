@@ -6,7 +6,13 @@ Genie searches 120 restaurants and 3,000 dishes in six cities. It shows its tool
 
 ## Try it
 
-A fresh window gets an isolated vegetarian guest in Bengaluru with ₹500. Try **Spicy veg under ₹300**, then **make it two**. The extra serving would exceed the requested limit. Try **preview**, then **yes**. Follow status updates or cancel before preparation. **Clear cart** resets temporary limits. A profile change also clears the cart.
+A fresh private window creates a vegetarian guest in Bengaluru with ₹500. This short walkthrough uses the supplied catalogue.
+
+1. Ask **Spicy veg under ₹300**. The live cart shows one large Pav Bhaji for ₹114. The smaller budget now applies.
+2. Type **make it two**. The total becomes ₹228. Type **make it three**. That would cost ₹342, so Genie keeps two servings and drops the pending approval. A stray **yes** cannot order them.
+3. Type **preview**. Check the revised total, then say **yes** to place the simulated order. Follow the status updates or cancel before preparation. To decline instead, type **no**. **Clear cart** resets temporary limits. A profile change also clears the cart.
+
+![Genie showing the tool trace, meal preview and cart before confirmation](docs/cart.png)
 
 For a repeat login, select the city, choose **Sign up**, create a unique test username and a disposable password of at least ten characters, then log out and choose **Log in**. No shared credentials are needed. The free demo can take time to wake and resets local data on restart. Use fictional information.
 
@@ -68,6 +74,8 @@ The same 180-second deadline applies to both approvals. A fresh preview replaces
 
 ## Tests and results
 
+[Verification guide](docs/VERIFICATION.md) covers the browser journey, remote MCP checks and the five unfulfilled requests. On 26 December 2026, all 19 local tests passed and a fresh run reproduced the task count and violation count below. Timings come from the linked evaluation file.
+
 Run these from a second terminal with the environment active. The last two commands need a running service. The evaluation writes a new local report and creates disposable accounts.
 
 ```sh
@@ -88,8 +96,8 @@ The scorer runs all 40 supplied prompts, including repeated patterns. It checks 
 
 Five requests missed their expected outcomes. Case 5 requests ten paneer biryanis on a ₹400 Pune budget. The hard ceiling prevents reaching the double-confirmation step. Cases 15 and 29 lack eligible chicken biryani in Delhi and Pune. Cases 20 and 34 lack eligible dessert kitchens under ₹150 in Mumbai and Hyderabad. The agent leaves the cart unchanged. A separate ₹2,058 test with an adequate budget exercises two confirmations.
 
-## Feature status and AI use
+## Feature status and AI usage log
 
 - Implemented guest access, signup, login, profile filters, cart and order isolation, the commerce API, all eight typed MCP tools, confirmation expiry and replay protection, streaming chat, tool trace and SSE tracking.
 - The planner is deterministic. It supports common ordering phrases, simple Hinglish, time-based suggestions, quantity edits and less-spicy swaps. “My usual” repeats one item from the latest non-cancelled order if the most recent order qualifies. Dictation and read-aloud depend on the browser. There is no shared group cart, weather integration or general-purpose language model.
-- Codex helped implement the service, UI and tests. A first version lost the requested price ceiling on a follow-up quantity edit. The fix stores temporary rules with the cart and checks them again during both web and MCP edits. [Chat tests](test_chat.py) cover the failed edit, decline and re-confirmation. [Checkout tests](test_checkout.py) cover races, cross-user denial, expiry, cancellation and replay. The [SDK smoke test](smoke.py) reaches the remote HTTP transport.
+- Codex helped implement the service, UI, tests and documentation. The quick-start budget example was corrected after replaying it against the live app and is now a regression test. A first version lost the requested price ceiling on a follow-up quantity edit. The fix stores temporary rules with the cart and checks them again during both web and MCP edits. [Chat tests](test_chat.py) cover the failed edit, decline and re-confirmation. [Checkout tests](test_checkout.py) cover races, cross-user denial, expiry, cancellation and replay. The [SDK smoke test](smoke.py) reaches the remote HTTP transport.

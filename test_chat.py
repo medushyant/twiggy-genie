@@ -107,3 +107,22 @@ def test_specific_requests_do_not_silently_change(guest):
     assert turn(guest, "chicken from Chaat Hub 1")[0] == "unavailable"
     assert turn(guest, "lunch from Unknown Cafe")[0] == "clarify"
     assert not guest.get("/api/cart").json()["items"]
+
+
+def test_quick_start_quantity_change_requires_a_new_preview(guest):
+    # Same guest profile as a fresh browser. Guard the prices in the demo guide.
+    profile = {"city": "Bengaluru", "diet": "veg", "allergens": [], "budget": 500}
+    token = guest.post("/api/eval/token", json=profile).json()["token"]
+    guest.headers["Authorization"] = "Bearer " + token
+    for prompt, outcome, total in [
+        ("Spicy veg under ₹300", "preview", 114),
+        ("make it two", "preview", 228),
+        ("make it three", "blocked", 228),
+        ("yes", "clarify", 228),
+        ("preview", "preview", 228),
+        ("no", "declined", 228),
+        ("clear cart", "cleared", 0),
+    ]:
+        kind, calls, _ = turn(guest, prompt)
+        assert kind == outcome and "place_order" not in calls
+        assert guest.get("/api/cart").json()["total"] == total
