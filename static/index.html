@@ -4,7 +4,7 @@
     <title>Twiggy Genie · Find your next meal</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="stylesheet" href="/static/app.css" />
+    <link rel="stylesheet" href="/static/app.css?v=26" />
     <script defer src="/static/app.js"></script>
   </head>
   <body>
@@ -49,8 +49,9 @@
               d="M22 15l5 12 12 5-12 4-5 13-4-13-13-4 13-5zM131 0l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"
             />
           </svg>
+          <div class="eyebrow">Your personal menu</div>
           <h2>What are you craving?</h2>
-          <p>Tell me a dish, a budget or how much time you have.</p>
+          <p>Choose a suggestion or tell me your budget and delivery time.</p>
           <div id="chips">
             <button>Spicy veg under ₹300</button
             ><button>A mild paneer dish</button><button>Jain lunch</button
@@ -77,10 +78,10 @@
         </form>
         <footer>
           <label><input type="checkbox" id="speak" /> Read replies aloud</label
-          ><span>Simulation only · No payments</span>
+          ><a href="#basket">View cart ↓</a><span>Simulation only · No payments</span>
         </footer>
       </section>
-      <aside>
+      <aside id="basket" aria-label="Cart">
         <div class="asideHead">
           <h2>Your cart</h2>
           <span id="count">0</span>

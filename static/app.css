@@ -107,8 +107,45 @@ main {
 }
 #intro {
   text-align: center;
-  margin: auto;
-  padding: 38px 8px;
+  margin: 0 0 20px;
+  padding: clamp(24px, 6vh, 68px) 16px;
+  flex: 1;
+  align-content: center;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 0 100%, #e1efb4 0 15%, transparent 15.2%),
+    radial-gradient(circle at 100% 0, #ffdc92 0 18%, transparent 18.2%),
+    linear-gradient(125deg, #fff7de, #ffebbb);
+}
+.eyebrow {
+  margin: 20px 0 0;
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+}
+footer a {
+  display: none;
+}
+#intro p, footer, aside p, details, aside a {
+  color: #465c51;
+}
+header {
+  background: white;
+}
+#profile {
+  background: #edf5e6;
+}
+#chips button {
+  border-color: #e8d8ad;
+  box-shadow: 0 3px 0 #573c0e0d;
+}
+#compose:focus-within {
+  border-color: #347668;
+  box-shadow: 0 0 0 3px #34766820;
+}
+aside {
+  box-shadow: 0 8px 30px #173b3209;
 }
 svg {
   width: 168px;
@@ -116,7 +153,7 @@ svg {
 #intro h2 {
   font: normal clamp(38px, 4.1vw, 63px)/1.1 Georgia;
   letter-spacing: -2px;
-  margin: 22px 0 12px;
+  margin: 8px 0 12px;
 }
 p,
 details,
@@ -196,7 +233,7 @@ dialog p {
   line-height: 1.5;
 }
 #items:empty:before {
-  content: "Your picks will appear here.";
+  content: "Start with a dish suggestion. Review quantities and delivery time here before you confirm.";
   color: #56685f;
   font-size: 14px;
 }
@@ -323,7 +360,15 @@ fieldset {
     padding: 9px;
   }
   #intro {
-    padding: 26px 0;
+    padding: 24px 12px;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+  footer a {
+    display: inline;
+    color: var(--green);
+    font-weight: bold;
   }
   svg {
     width: 108px;
