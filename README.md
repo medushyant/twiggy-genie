@@ -4,6 +4,8 @@
 
 Genie searches 120 restaurants and 3,000 dishes in six cities. It shows its tool calls, keeps a live cart and asks permission before placing a simulated order. No payments or deliveries are real.
 
+![Bengaluru kitchens and dishes for a vegetarian guest](docs/discover.png)
+
 ## Try it
 
 A fresh private window creates a vegetarian guest in Bengaluru with ₹500. This short walkthrough uses the supplied catalogue.
@@ -11,6 +13,8 @@ A fresh private window creates a vegetarian guest in Bengaluru with ₹500. This
 1. Ask **Spicy veg under ₹300**. The live cart shows one large Pav Bhaji for ₹114. The smaller budget now applies.
 2. Type **make it two**. The total becomes ₹228. Type **make it three**. That would cost ₹342, so Genie keeps two servings and drops the pending approval. A stray **yes** cannot order them.
 3. Type **preview**. Check the revised total, then say **yes** to place the simulated order. Follow the status updates or cancel before preparation. To decline instead, type **no**. **Clear cart** resets temporary limits. A profile change also clears the cart.
+
+To browse manually, choose a dish or filter by price and ETA, then open a kitchen and add a serving. The city button opens delivery preferences, signup and login. Menus show dishes matching the profile. Checkout also checks the existing cart, any tighter chat limits and the combined price. Editing a cart invalidates its previous preview.
 
 ![Genie showing the tool trace, meal preview and cart before confirmation](docs/cart.png)
 
@@ -100,4 +104,5 @@ Five requests missed their expected outcomes. Case 5 requests ten paneer biryani
 
 - Implemented guest access, signup, login, profile filters, cart and order isolation, the commerce API, all eight typed MCP tools, confirmation expiry and replay protection, streaming chat, tool trace and SSE tracking.
 - The planner is deterministic. It supports common ordering phrases, simple Hinglish, time-based suggestions, quantity edits and less-spicy swaps. “My usual” repeats one item from the latest non-cancelled order if the most recent order qualifies. Dictation and read-aloud depend on the browser. There is no shared group cart, weather integration or general-purpose language model.
+- The menu uses original ImageGen cuisine illustrations and a locally served [Inter font](static/Inter-LICENSE.txt). Names, prices, ETA and availability come from the commerce API.
 - Codex helped implement the service, UI, tests and documentation. The quick-start budget example was corrected after replaying it against the live app and is now a regression test. A first version lost the requested price ceiling on a follow-up quantity edit. The fix stores temporary rules with the cart and checks them again during both web and MCP edits. [Chat tests](test_chat.py) cover the failed edit, decline and re-confirmation. [Checkout tests](test_checkout.py) cover races, cross-user denial, expiry, cancellation and replay. The [SDK smoke test](smoke.py) reaches the remote HTTP transport.

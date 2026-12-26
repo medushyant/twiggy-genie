@@ -1,3 +1,9 @@
+@font-face {
+  font-family: Inter;
+  src: url(inter-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 :root {
   font-family:
     Inter,
@@ -5,11 +11,11 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  color: #173b32;
-  background: #f8f7f1;
-  --green: #163e33;
-  --line: #dfdfd5;
-  --orange: #fc734c;
+  color: #242020;
+  background: #fff;
+  --green: #22201f;
+  --line: #e5e2de;
+  --orange: #c83c0b;
 }
 * {
   box-sizing: border-box;
@@ -44,21 +50,21 @@ button {
   font-weight: 550;
 }
 button:hover {
-  border-color: #347668;
-  background: #f5f7eb;
+  border-color: #d34f20;
+  background: #fff5ee;
 }
 button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 button.primary {
-  background: var(--green);
+  background: var(--orange);
   border: 0;
   color: white;
   padding: 14px 18px;
 }
 button.primary:hover {
-  background: #23634e;
+  background: #ac3108;
 }
 header,
 .asideHead,
@@ -73,93 +79,11 @@ nav,
   justify-content: space-between;
   gap: 10px;
 }
-header {
-  border-bottom: 1px solid var(--line);
-  padding: 18px max(5vw, (100vw - 1190px)/2);
-}
-.brand {
-  font-size: 24px;
-  letter-spacing: -1px;
-  font-weight: 720;
-  gap: 6px;
-}
-.logo {
-  font-size: 34px;
-  color: var(--orange);
-  margin-right: 4px;
-}
-.brand em {
-  font: italic 26px Georgia;
-}
-main {
-  max-width: 1240px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  margin: auto;
-  padding: 32px 24px;
-  gap: 42px;
-}
-.conversation {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: calc(100svh - 154px);
-}
-#intro {
-  text-align: center;
-  margin: 0 0 20px;
-  padding: clamp(24px, 6vh, 68px) 16px;
-  flex: 1;
-  align-content: center;
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 0 100%, #e1efb4 0 15%, transparent 15.2%),
-    radial-gradient(circle at 100% 0, #ffdc92 0 18%, transparent 18.2%),
-    linear-gradient(125deg, #fff7de, #ffebbb);
-}
-.eyebrow {
-  margin: 20px 0 0;
-  font-size: 11px;
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: .16em;
-}
-footer a {
-  display: none;
-}
-#intro p, footer, aside p, details, aside a {
-  color: #465c51;
-}
-header {
-  background: white;
-}
-#profile {
-  background: #edf5e6;
-}
-#chips button {
-  border-color: #e8d8ad;
-  box-shadow: 0 3px 0 #573c0e0d;
-}
-#compose:focus-within {
-  border-color: #347668;
-  box-shadow: 0 0 0 3px #34766820;
-}
-aside {
-  box-shadow: 0 8px 30px #173b3209;
-}
-svg {
-  width: 168px;
-}
-#intro h2 {
-  font: normal clamp(38px, 4.1vw, 63px)/1.1 Georgia;
-  letter-spacing: -2px;
-  margin: 8px 0 12px;
-}
 p,
 details,
 footer,
 a {
-  color: #61746d;
+  color: #645d5a;
   line-height: 1.55;
 }
 #chips,
@@ -167,14 +91,6 @@ a {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-}
-#chips {
-  justify-content: center;
-  max-width: 490px;
-  margin: 28px auto 0;
-}
-#chips button {
-  border-radius: 24px;
 }
 #compose[hidden] {
   display: none;
@@ -271,13 +187,13 @@ summary {
 }
 #chat p.mine {
   margin-left: auto;
-  background: #e4edc9;
+  background: #ffdfcc;
   border-radius: 18px 18px 2px 18px;
 }
 #chat small {
   display: block;
   font: 12px monospace;
-  color: #5f7268;
+  color: #5c5856;
   margin: 6px 0;
 }
 #chat button {
@@ -326,7 +242,7 @@ fieldset {
 }
 #items small {
   display: block;
-  color: #697770;
+  color: #605954;
 }
 .line button {
   padding: 5px 10px;
@@ -334,33 +250,395 @@ fieldset {
 .line {
   margin-top: 9px;
 }
-@media (max-width: 820px) {
-  main {
-    display: block;
-    padding: 15px;
+[hidden],
+footer a,
+[data-view="browse"] :is(#basket, #chat, #chatHead, footer),
+[data-view="chat"] :is(#intro, #discover),
+#categories:empty {
+  display: none;
+}
+:focus-visible {
+  outline: 3px solid #1264c4;
+  outline-offset: 3px;
+}
+svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+header,
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 32px;
+}
+header {
+  height: 84px;
+  gap: 24px;
+}
+h1 {
+  font-size: inherit;
+}
+header button,
+#back,
+#reset {
+  background: none;
+  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.brand {
+  font-size: 25px;
+  font-weight: 830;
+  letter-spacing: -1.4px;
+  gap: 0;
+  padding: 0;
+}
+.brand img {
+  margin-right: 9px;
+}
+.brand span {
+  color: var(--orange);
+  font-weight: 640;
+}
+#profile {
+  margin-right: auto;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: #c4bcb5;
+}
+#profile:before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 4px solid #ed4812;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg) translateY(-2px);
+}
+#cartLink {
+  background: #22201f;
+  color: white;
+  padding: 11px 17px;
+  border-radius: 24px;
+}
+#cartLink:hover {
+  background: #463934;
+}
+#cartLink b {
+  font-size: 12px;
+  background: white;
+  color: #232020;
+  padding: 2px 6px;
+  border-radius: 12px;
+}
+#intro {
+  background:
+    linear-gradient(90deg, #96200465, transparent 72%),
+    #cc3506 url(feast.webp) right center/cover no-repeat;
+  color: white;
+  border-radius: 26px;
+  padding: 38px 4.4%;
+}
+#intro h2 {
+  font-size: clamp(38px, 4.45vw, 62px);
+  letter-spacing: -0.058em;
+  font-weight: 790;
+  line-height: 1.01;
+  margin-bottom: 24px;
+}
+#heroSlot {
+  max-width: 53%;
+}
+#compose {
+  border-radius: 18px;
+  color: var(--green);
+  padding: 7px 8px 7px 12px;
+  border-color: #dcd7d4;
+  box-shadow: 0 5px 22px #52160612;
+  gap: 4px;
+}
+#compose:focus-within {
+  outline: 3px solid #ffc16f;
+}
+#compose input {
+  outline: 0;
+  padding: 10px;
+  letter-spacing: -0.02em;
+}
+#compose input::placeholder {
+  color: #706661;
+}
+#compose button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  border-radius: 13px;
+}
+#compose button[hidden] {
+  display: none;
+}
+#chips {
+  margin-top: 15px;
+  gap: 7px;
+}
+#chips button {
+  background: #7a1b007d;
+  color: #fff;
+  border: 1px solid #ffd2b996;
+  border-radius: 40px;
+  padding: 8px 11px;
+  font-size: 12px;
+}
+#chips button:hover {
+  background: #863107;
+}
+#discover {
+  margin: 32px auto;
+}
+#discover h2 {
+  font-size: clamp(21px, 2vw, 26px);
+  letter-spacing: -0.045em;
+  font-weight: 765;
+}
+#categories {
+  display: flex;
+  gap: clamp(16px, 3vw, 52px);
+  padding: 16px 6px 26px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#categories button,
+#restaurants button {
+  padding: 0;
+  border: 0;
+  display: block;
+  background: transparent;
+  flex-shrink: 0;
+  font-weight: 620;
+  letter-spacing: -0.025em;
+}
+.photo {
+  display: block;
+  background: url(plates.webp) 0 0 / 300% 300%;
+  position: relative;
+  transition: transform 0.18s ease-out;
+}
+#categories .photo {
+  width: clamp(83px, 8.6vw, 112px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 4px auto 12px;
+  box-shadow: 0 4px 10px #50240918;
+}
+#categories button[aria-pressed="true"] .photo {
+  outline: 3px solid #ed4812;
+  outline-offset: 3px;
+}
+#categories button:hover .photo,
+#restaurants button:hover .photo {
+  transform: translateY(-3px);
+}
+.resultsHead,
+.filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.resultsHead {
+  border-top: 1px solid var(--line);
+  padding-top: 25px;
+  gap: 15px;
+}
+.filters > *:is(button, select) {
+  border-radius: 22px;
+  font-size: 13px;
+  border-color: #d9d5d2;
+  padding: 10px 13px;
+}
+.filters button[aria-pressed="true"] {
+  background: #26201f;
+  color: white;
+}
+#summary,
+.note,
+.meta {
+  font-size: 14px;
+  color: #635f5c;
+  display: block;
+  margin-top: 5px;
+  font-weight: 450;
+}
+.note {
+  text-align: center;
+  margin: 40px 0;
+}
+#restaurants {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 30px 22px;
+  margin-top: 17px;
+}
+#restaurants button {
+  text-align: left;
+  min-width: 0;
+  align-self: start;
+}
+#restaurants .photo {
+  aspect-ratio: 1.56;
+  border-radius: 17px;
+  overflow: hidden;
+  background-size: 303% 473%;
+}
+#restaurants .photo span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 32px 14px 12px;
+  color: white;
+  background: linear-gradient(transparent, #160900dd);
+  font-size: 19px;
+  font-weight: 740;
+}
+#restaurants .asideHead {
+  font-size: 17px;
+  margin: 13px 2px 0;
+  letter-spacing: -0.04em;
+}
+.rating {
+  background: #14683f;
+  color: white;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 680;
+  border-radius: 6px;
+  padding: 4px 7px;
+  letter-spacing: 0;
+}
+#menu {
+  padding: 0 24px 16px;
+  width: min(570px, 96vw);
+  max-height: 84svh;
+}
+.menuHead {
+  padding: 20px 0 3px;
+  position: sticky;
+  top: 0;
+  background: white;
+}
+#menuError {
+  color: #9f2717;
+}
+#dishes .line {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+#dishes small {
+  color: #665f59;
+}
+#dishes button {
+  color: #106438;
+  white-space: nowrap;
+  border-color: #aacdbb;
+  font-weight: 720;
+}
+#logout {
+  width: 100%;
+  margin-top: 10px;
+}
+[data-view="chat"] {
+  background: #faf7f4;
+}
+[data-view="chat"] main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 32px;
+  padding-top: 20px;
+  padding-bottom: 24px;
+}
+.conversation {
+  min-width: 0;
+}
+[data-view="chat"] .conversation {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 132px);
+}
+#chatHead {
+  margin-bottom: 12px;
+}
+#back,
+#reset {
+  color: var(--orange);
+}
+#chat {
+  padding: 8px 5px 16px;
+  max-height: calc(100svh - 305px);
+  flex: 1;
+  margin-bottom: auto;
+  min-height: 155px;
+}
+#chat:empty::before {
+  content: "Tell me what you feel like eating, or ask me to preview your cart.";
+  color: #665e59;
+}
+#chat p {
+  line-height: 1.62;
+  box-shadow: 0 2px 6px #40221108;
+}
+#items strong:not(:first-child) {
+  display: block;
+  margin-top: 20px;
+}
+#sum {
+  font-weight: 740;
+  font-size: 20px;
+}
+@media (max-width: 1000px) {
+  #restaurants {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .conversation {
+  #heroSlot {
+    max-width: 60%;
+  }
+  #chips {
+    max-width: 60%;
+  }
+  header,
+  main {
+    padding-inline: 22px;
+  }
+  header {
+    gap: 10px;
+  }
+}
+@media (max-width: 820px) {
+  [data-view="chat"] main {
+    display: block;
+    padding-top: 5px;
+  }
+  [data-view="chat"] .conversation {
     min-height: auto;
   }
   aside {
-    margin-top: 24px;
+    margin-top: 22px;
     position: static;
-  }
-  header {
-    padding: 12px;
-  }
-  .brand {
-    font-size: 19px;
-  }
-  .brand em {
-    font-size: 20px;
-  }
-  nav button {
-    font-size: 12px;
-    padding: 9px;
-  }
-  #intro {
-    padding: 24px 12px;
   }
   footer {
     flex-wrap: wrap;
@@ -368,23 +646,179 @@ fieldset {
   footer a {
     display: inline;
     color: var(--green);
-    font-weight: bold;
-  }
-  svg {
-    width: 108px;
+    font-weight: 650;
   }
   #chat {
+    flex: auto;
     max-height: 52svh;
   }
-  #compose {
+  #intro {
+    padding: 26px;
+    background-size: cover;
+  }
+  #intro h2 {
+    font-size: 40px;
+  }
+  #switch span,
+  #cartLink span {
+    display: none;
+  }
+  #switch {
+    border: 1px solid var(--line);
+    border-radius: 50%;
+  }
+  #heroSlot,
+  #chips {
+    max-width: 78%;
+  }
+  #restaurants {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  header,
+  main {
+    padding-inline: 14px;
+  }
+  header {
+    height: 68px;
+    gap: 5px;
+  }
+  header button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .brand {
+    font-size: 19px;
+    letter-spacing: -1px;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+    margin-right: 5px;
+  }
+  .brand span,
+  #profile:before {
+    display: none;
+  }
+  #cartLink {
+    padding: 8px;
     gap: 4px;
-    padding: 6px;
   }
-  #compose button,
-  #compose input {
-    padding: 10px;
+  nav {
+    gap: 5px;
   }
-  footer {
+  #intro {
+    padding: 23px 15px 17px;
+    background:
+      linear-gradient(0deg, #a32705 0%, #b92804aa 34%, transparent 65%),
+      #cc3506 url(feast.webp) 75% top/cover;
+    border-radius: 20px;
+  }
+  #intro h2 {
+    font-size: clamp(27px, 7.3vw, 38px);
+    margin: 0 0 29px 2px;
+    text-shadow: 0 2px 6px #5a1505aa;
+  }
+  #heroSlot,
+  #chips {
+    max-width: 100%;
+  }
+  #compose {
+    padding: 5px;
+    gap: 1px;
+    border-radius: 14px;
+  }
+  #compose button {
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+  }
+  #chips {
+    gap: 5px;
+    margin-top: 10px;
+  }
+  #chips button {
+    padding: 7px 8px;
     font-size: 11px;
+  }
+  #discover {
+    margin: 23px auto;
+  }
+  #categories {
+    gap: 18px;
+    padding-block: 12px 16px;
+  }
+  #categories .photo {
+    width: 74px;
+    margin-bottom: 9px;
+  }
+  #categories button {
+    font-size: 12px;
+  }
+  .resultsHead {
+    padding-top: 19px;
+  }
+  .filters {
+    gap: 5px;
+  }
+  .filters > *:is(button, select) {
+    font-size: 11px;
+    padding: 9px 7px;
+  }
+  #restaurants {
+    gap: 22px 13px;
+  }
+  #restaurants .photo {
+    border-radius: 13px;
+    aspect-ratio: 1.28;
+    background-size: 303% 387%;
+  }
+  #restaurants .asideHead {
+    gap: 4px;
+    font-size: 15px;
+    align-items: start;
+    margin: 10px 0 0;
+  }
+  #restaurants .photo span {
+    font-size: 16px;
+    padding: 22px 10px 9px;
+  }
+  #restaurants .rating {
+    font-size: 10px;
+    padding: 3px 4px;
+  }
+  #summary,
+  .note,
+  .meta {
+    font-size: 12px;
+  }
+  #menu,
+  dialog {
+    padding-inline: 15px;
+  }
+  #chatHead h2 {
+    font-size: 19px;
+  }
+  #chat p {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    transition: none;
+  }
+}
+#reset[hidden] {
+  display: none;
+}
+@media (max-width: 600px) {
+  #intro {
+    background-image:
+      linear-gradient(0deg, #a32705 0%, #b92804aa 34%, transparent 65%),
+      linear-gradient(90deg, #982100aa 32%, transparent 76%), url(feast.webp);
+  }
+  #chips button {
+    background: #892608;
   }
 }

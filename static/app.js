@@ -54,10 +54,13 @@ async function consume(body, fn) {
   }
 }
 function showError(e) {
-  $("intro").hidden = true;
+  openChat();
   node("p", e.message, $("chat"));
   scrollChat();
 }
+window.addEventListener("resize", () => {
+  if (document.body.dataset.view === "chat") scrollChat();
+});
 function scrollChat() {
   $("chat").scrollTop = $("chat").scrollHeight;
 }
@@ -65,6 +68,7 @@ async function render() {
   const v = await api("cart");
   $("items").replaceChildren();
   $("count").textContent = v.items.reduce((s, i) => s + i.quantity, 0);
+  document.querySelector("#cartLink b").textContent = $("count").textContent;
   $("delivery").textContent = [
     current.city,
     current.diet,
@@ -91,7 +95,9 @@ async function render() {
         if (busy) return;
         try {
           await api("cart", { dish_id: i.dish_id, mode: "set", quantity: q });
-          document.querySelectorAll("#chat button").forEach((b) => (b.disabled = true));
+          document
+            .querySelectorAll("#chat button")
+            .forEach((b) => (b.disabled = true));
           await render();
         } catch (e) {
           showError(e);
@@ -132,7 +138,7 @@ async function send(text) {
   document.querySelectorAll("#chat button").forEach((b) => (b.disabled = true));
   busy = true;
   $("prompt").value = "";
-  $("intro").hidden = true;
+  openChat();
   const chat = $("chat");
   node("p", text, chat, "mine");
   scrollChat();
@@ -270,6 +276,38 @@ $("mic").onclick = () => {
     showError(Error("Voice unavailable. Type your message instead."));
   sr.start();
 };
+const compact = window.matchMedia("(max-width: 600px)");
+function updatePrompt() {
+  $("prompt").placeholder = compact.matches
+    ? "Ask Genie for a dish…"
+    : "Ask Genie for a dish, budget or delivery time";
+}
+compact.addEventListener("change", updatePrompt);
+updatePrompt();
+
+function openChat(cart = false) {
+  document.body.dataset.view = "chat";
+  document.querySelector("#switch span").textContent = $("switch").ariaLabel =
+    "Discover";
+  $("chat").after($("compose"));
+  scrollChat();
+  if (cart && window.innerWidth <= 820) $("basket").scrollIntoView();
+  else window.scrollTo(0, 0);
+}
+function browse() {
+  if (busy || $("compose").hidden) return;
+  document.body.dataset.view = "browse";
+  document.querySelector("#switch span").textContent = $("switch").ariaLabel =
+    "Chat with Genie";
+  $("heroSlot").append($("compose"));
+  window.scrollTo(0, 0);
+}
+$("home").onclick = $("back").onclick = browse;
+$("switch").onclick = () =>
+  document.body.dataset.view === "browse" ? openChat() : browse();
+$("cartLink").onclick = () => openChat(true);
+$("dismiss").onclick = () => $("menu").close();
+browse();
 const ready = (async () => {
   const restoring = Boolean(token);
   try {
@@ -281,9 +319,11 @@ const ready = (async () => {
     }
     current = await api("profile");
     await render();
+    loadKitchens();
   } catch {
     if (restoring && !token) return location.reload();
-    $("intro").hidden = $("compose").hidden = true;
+    openChat();
+    $("compose").hidden = true;
     node(
       "p",
       "Could not load your delivery profile or cart. Check your connection and try again.",
@@ -292,3 +332,206 @@ const ready = (async () => {
     button("Retry", () => location.reload(), $("chat")).className = "primary";
   }
 })();
+
+// The sprite depicts food styles. Availability and prices always come from the API.
+const pictures = {
+  Biryani: 0,
+  "South Indian": 1,
+  "North Indian": 2,
+  "Street Food": 3,
+  Chinese: 4,
+  Desserts: 5,
+  Healthy: 6,
+  Seafood: 8,
+};
+const shortcuts = [
+  ["Biryani", 0],
+  ["Dosa", 1],
+  ["Paneer", 2],
+  ["Pav Bhaji", 3],
+  ["Noodles", 4],
+  ["Gulab Jamun", 5],
+  ["Salad", 6],
+  ["Paratha", 7],
+  ["Prawn", 8],
+];
+let kitchens = [],
+  selected = "";
+function picture(parent, index) {
+  const pic = node("span", "", parent, "photo");
+  pic.style.backgroundPosition =
+    (index % 3) * 50 + "% " + Math.floor(index / 3) * 50 + "%";
+  pic.ariaHidden = "true";
+  return pic;
+}
+function matches(d, query) {
+  return d.name.toLowerCase().includes(query.toLowerCase());
+}
+async function loadKitchens() {
+  try {
+    kitchens = (await api("restaurants")).restaurants;
+    $("categories").replaceChildren();
+    for (const [label, index] of shortcuts) {
+      if (!kitchens.some((k) => k.dishes.some((d) => matches(d, label))))
+        continue;
+      const b = button(
+        "",
+        () => {
+          selected = selected === label ? "" : label;
+          updateResults();
+        },
+        $("categories"),
+      );
+      picture(b, index);
+      node("span", label, b);
+    }
+    updateResults();
+  } catch {
+    $("summary").textContent = "Couldn't load menus. ";
+    button("Try again", loadKitchens, $("summary"));
+  }
+}
+function toggleFilter(e) {
+  const b = e.currentTarget;
+  b.ariaPressed = String(b.ariaPressed !== "true");
+  updateResults();
+}
+$("affordable").onclick = $("quick").onclick = toggleFilter;
+$("sort").onchange = updateResults;
+$("reset").onclick = () => {
+  selected = "";
+  $("affordable").ariaPressed = $("quick").ariaPressed = "false";
+  $("sort").selectedIndex = 0;
+  updateResults();
+};
+function updateResults() {
+  const fast = $("quick").ariaPressed === "true",
+    cheap = $("affordable").ariaPressed === "true";
+  const sort = $("sort").value;
+  $("reset").hidden = !selected && !fast && !cheap && !$("sort").selectedIndex;
+  for (const b of $("categories").children)
+    b.ariaPressed = String(selected === b.textContent);
+  const results = [];
+  const seen = new Map();
+  for (const k of kitchens) {
+    const dishes = k.dishes.filter(
+      (d) =>
+        matches(d, selected) &&
+        (!fast || d.eta_minutes <= 30) &&
+        (!cheap || d.price < 200),
+    );
+    if (!dishes.length) continue;
+    const rank = seen.get(k.cuisine) || 0;
+    seen.set(k.cuisine, rank + 1);
+    results.push({
+      ...k,
+      dishes,
+      rank,
+      time: Math.min(...dishes.map((d) => d.eta_minutes)),
+      min: Math.min(...dishes.map((d) => d.price)),
+    });
+  }
+  // Default to a mix of cuisines, retaining rating order within each round.
+  if (sort === "Recommended") results.sort((a, b) => a.rank - b.rank);
+  if (sort === "Fastest") results.sort((a, b) => a.time - b.time);
+  if (sort === "Lowest price") results.sort((a, b) => a.min - b.min);
+  $("near").textContent = (selected || "Restaurants") + " in " + current.city;
+  $("summary").textContent = results.length
+    ? results.length +
+      " open · " +
+      current.diet +
+      " · ₹" +
+      current.budget +
+      " budget"
+    : "No matching kitchens. Try clearing filters or changing your delivery profile.";
+  $("restaurants").replaceChildren();
+  for (const k of results) {
+    const b = button("", () => showMenu(k), $("restaurants"));
+    const photo = picture(
+      b,
+      shortcuts.find(([label]) => label === selected)?.[1] ??
+        pictures[k.cuisine] ??
+        7,
+    );
+    node("span", "From ₹" + k.min, photo);
+    const title = node("span", "", b, "asideHead");
+    node("strong", k.name, title);
+    node("span", "★ " + k.rating.toFixed(1), title, "rating");
+    node("span", k.cuisine + "  ·  " + k.time + " min+", b, "meta");
+  }
+  if (!results.length)
+    button("Delivery profile", () => $("profile").click(), $("restaurants"));
+}
+function showMenu(k) {
+  $("kitchen").textContent = k.name;
+  $("kitchenDetails").textContent =
+    k.cuisine +
+    " · ★ " +
+    k.rating +
+    " · " +
+    k.dishes.length +
+    " matching dishes";
+  $("dishes").replaceChildren();
+  $("menuError").textContent = "";
+  for (const d of k.dishes) {
+    const row = node("div", "", $("dishes"), "line");
+    const info = node("div", "", row);
+    node("strong", d.name, info);
+    node(
+      "div",
+      "₹" +
+        d.price +
+        " · " +
+        d.eta_minutes +
+        " min · " +
+        d.veg_type +
+        (d.jain_friendly ? " · Jain" : "") +
+        " · Spice " +
+        d.spice_level +
+        "/5",
+      info,
+    );
+    node(
+      "small",
+      "Allergen tags · " +
+        (d.allergens.join(", ").replaceAll("_", " ") || "None listed"),
+      info,
+    );
+    const add = button(
+      "Add +",
+      async () => {
+        if (busy) return;
+        busy = true;
+        add.disabled = true;
+        try {
+          await api("cart", { dish_id: d.dish_id });
+          document
+            .querySelectorAll("#chat button")
+            .forEach((b) => (b.disabled = true));
+          $("menu").close();
+          node(
+            "p",
+            "Added " +
+              d.name +
+              " from " +
+              k.name +
+              ". Review the cart when you’re ready.",
+            $("chat"),
+          );
+          openChat(true);
+          await render();
+        } catch (e) {
+          if (!$("menu").open) showError(e);
+          else $("menuError").textContent = e.message;
+        } finally {
+          busy = false;
+          add.disabled = false;
+        }
+      },
+      row,
+    );
+    add.ariaLabel = "Add " + d.name;
+  }
+  $("menu").showModal();
+  $("menu").scrollTop = 0;
+}

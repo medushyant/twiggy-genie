@@ -4,66 +4,62 @@
     <title>Twiggy Genie · Find your next meal</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="stylesheet" href="/static/app.css?v=26" />
-    <script defer src="/static/app.js"></script>
+    <link rel="stylesheet" href="/static/app.css?v=27" />
+    <script defer src="/static/app.js?v=27"></script>
+    <link rel="icon" href="/static/bag.svg" />
   </head>
-  <body>
+  <body data-view="browse">
     <header>
-      <h1 class="brand"><span class="logo" aria-hidden="true">✳</span>Twiggy <em>Genie</em></h1>
-      <nav>
-        <button id="profile">Delivery profile</button
-        ><button id="logout" hidden>Log out</button>
+      <h1>
+        <button id="home" class="brand" aria-label="Twiggy Genie home">
+          <img src="/static/bag.svg" width="42" height="42" alt="" />Twiggy<span
+            >Genie</span
+          >
+        </button>
+      </h1>
+      <button id="profile" title="Delivery profile and sign in">
+        Delivery profile
+      </button>
+      <nav aria-label="Ordering">
+        <button id="switch">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11a8 8 0 0 1-8 8H9l-6 3 1.4-6A9 9 0 1 1 20 11Z" />
+            <path d="M8 11h.1m4 0h.1m4 0h.1" /></svg
+          ><span>Chat with Genie</span>
+        </button>
+        <button id="cartLink" aria-label="View cart">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16l1 14H3L4 7Zm4 2V6a4 4 0 0 1 8 0v3" /></svg
+          ><span>Cart</span><b>0</b>
+        </button>
       </nav>
     </header>
     <main>
       <section class="conversation">
         <article id="intro">
-          <svg viewBox="0 0 226 159" aria-hidden="true">
-            <ellipse cx="110" cy="146" rx="93" ry="8" fill="#dfdfb9" />
-            <g stroke="#143d32" stroke-width="4" stroke-linejoin="round">
-              <path
-                d="M76 82Q38 13 100 21L107 73 M98 80 Q137 5 160 36Q180 60 121 87"
-                fill="#b1db69"
-              />
-              <path d="M93 72L81 38 M119 70L152 42" fill="none" />
-              <path
-                d="M32 89Q23 53 55 55Q58 26 83 48L114 86Q139 31 174 64Q205 72 186 96"
-                fill="#ffaa41"
-              />
-              <path
-                d="M151 79L194 8Q200 1 204 12L167 90M169 87L212 28Q222 20 221 34L182 92"
-                fill="#f7c98a"
-              />
-              <path
-                d="M14 83H202Q193 135 145 141L140 147H77L71 141Q28 135 14 83Z"
-                fill="#ff774e"
-              />
-              <path
-                d="M87 106v4m41-4v4m-31 4q10 11 21 0"
-                fill="none"
-                stroke-linecap="round"
-              />
-            </g>
-            <path
-              fill="#f4ac25"
-              d="M22 15l5 12 12 5-12 4-5 13-4-13-13-4 13-5zM131 0l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"
-            />
-          </svg>
-          <div class="eyebrow">Your personal menu</div>
-          <h2>What are you craving?</h2>
-          <p>Choose a suggestion or tell me your budget and delivery time.</p>
+          <h2>What are you<br />craving today?</h2>
+          <div id="heroSlot"></div>
           <div id="chips">
             <button>Spicy veg under ₹300</button
             ><button>A mild paneer dish</button><button>Jain lunch</button
             ><button>Suggest something</button>
           </div>
         </article>
-        <div id="chat" role="log" tabindex="0" aria-label="Order conversation"></div>
+        <div id="chatHead" class="asideHead">
+          <h2>Chat with Genie</h2>
+          <button id="back">← Browse menu</button>
+        </div>
+        <div
+          id="chat"
+          role="log"
+          tabindex="0"
+          aria-label="Order conversation"
+        ></div>
         <form id="compose">
           <input
             id="prompt"
             aria-label="Message Genie"
-            placeholder="Try “dosa in 30 minutes”"
+            placeholder="Ask Genie for a dish, budget or delivery time"
             maxlength="500"
             required
             autocomplete="off"
@@ -73,12 +69,20 @@
             title="Dictate message"
             aria-label="Mic · Dictate message"
           >
-            Mic</button
-          ><button class="primary" aria-label="Send">Send ↑</button>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="2" width="6" height="13" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8" />
+            </svg></button
+          ><button class="primary" aria-label="Send">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12h16m-7-7 7 7-7 7" />
+            </svg>
+          </button>
         </form>
         <footer>
           <label><input type="checkbox" id="speak" /> Read replies aloud</label
-          ><a href="#basket">View cart ↓</a><span>Simulation only · No payments</span>
+          ><a href="#basket">View cart ↓</a
+          ><span>Simulation only · No payments</span>
         </footer>
       </section>
       <aside id="basket" aria-label="Cart">
@@ -100,7 +104,43 @@
         </details>
         <a href="/docs" target="_blank" rel="noopener">Commerce API ↗</a>
       </aside>
+      <section id="discover" aria-label="Browse menus">
+        <div class="asideHead">
+          <h2>Explore by dish</h2>
+          <button id="reset" hidden>Clear filters</button>
+        </div>
+        <div id="categories"></div>
+        <div class="resultsHead">
+          <h2 id="near">Restaurants near you</h2>
+          <div class="filters">
+            <button aria-pressed="false" id="quick">Within 30 min</button>
+            <button aria-pressed="false" id="affordable">Under ₹200</button>
+            <select id="sort" aria-label="Sort restaurants">
+              <option>Recommended</option>
+              <option>Top rated</option>
+              <option>Fastest</option>
+              <option>Lowest price</option>
+            </select>
+          </div>
+        </div>
+        <p id="summary" role="status">Finding open kitchens…</p>
+        <div id="restaurants"></div>
+        <p class="note">
+          Simulated orders only · Images illustrate the cuisine · No payments
+        </p>
+      </section>
     </main>
+    <dialog id="menu" aria-labelledby="kitchen">
+      <div class="menuHead">
+        <div class="asideHead">
+          <h2 id="kitchen"></h2>
+          <button id="dismiss" aria-label="Close menu">×</button>
+        </div>
+        <p id="kitchenDetails"></p>
+        <p id="menuError" role="alert"></p>
+      </div>
+      <div id="dishes"></div>
+    </dialog>
     <dialog id="settings" aria-labelledby="profile-title">
       <form id="prefs">
         <div class="asideHead">
@@ -197,6 +237,7 @@
         <div role="alert" id="error"></div>
         <button class="primary">Continue</button>
       </form>
+      <button id="logout" hidden>Log out</button>
     </dialog>
   </body>
 </html>
