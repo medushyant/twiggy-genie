@@ -47,6 +47,13 @@ def setup():
         CREATE TABLE IF NOT EXISTS orders(
           id TEXT PRIMARY KEY, uid INTEGER REFERENCES users(id), snapshot TEXT,
           placed REAL, cancelled INTEGER DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS parties(
+          invite TEXT PRIMARY KEY, host INTEGER UNIQUE REFERENCES users(id),
+          kitchen TEXT NOT NULL, expires REAL NOT NULL, revision INTEGER DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS picks(
+          invite TEXT REFERENCES parties(invite) ON DELETE CASCADE,
+          uid INTEGER REFERENCES users(id), dish TEXT, qty INTEGER NOT NULL,
+          PRIMARY KEY(invite,uid,dish));
         CREATE INDEX IF NOT EXISTS history ON orders(uid,placed);
         """)
 
@@ -110,6 +117,13 @@ def profile(uid):
 
 def change(uid, p):
     with tx() as db:
+        # A new allergy or diet invalidates outstanding contributions.
+        db.execute(
+            "UPDATE parties SET revision=revision+1 WHERE invite IN (SELECT invite FROM picks WHERE uid=?)",
+            (uid,),
+        )
+        db.execute("DELETE FROM picks WHERE uid=?", (uid,))
+        db.execute("DELETE FROM parties WHERE host=?", (uid,))
         db.execute("DELETE FROM cart_rules WHERE uid=?", (uid,))
         db.execute(
             "UPDATE users SET profile=?,cart='{}',preview=null,chat_preview=null WHERE id=?",
@@ -340,18 +354,24 @@ def update(uid, dish_id="", quantity=1, mode="add", replace_id=None, limits=None
             rules = CartRules()
         result = snapshot(Profile.model_validate_json(u["profile"]), cart, rules)
         if mode != "view":
-            if cart:
-                db.execute(
-                    "INSERT OR REPLACE INTO cart_rules VALUES (?,?)",
-                    (uid, rules.model_dump_json()),
-                )
-            else:
-                db.execute("DELETE FROM cart_rules WHERE uid=?", (uid,))
-            db.execute(
-                "UPDATE users SET cart=?,preview=null,chat_preview=null,extra=0 WHERE id=?",
-                (json.dumps(cart), uid),
-            )
+            save_cart(db, uid, cart, rules)
         return result
+
+
+def save_cart(db, uid, cart, rules):
+    # Private cart edits, including a group merge, retire any outstanding invitation.
+    db.execute("DELETE FROM parties WHERE host=?", (uid,))
+    if cart:
+        db.execute(
+            "INSERT OR REPLACE INTO cart_rules VALUES (?,?)",
+            (uid, rules.model_dump_json()),
+        )
+    else:
+        db.execute("DELETE FROM cart_rules WHERE uid=?", (uid,))
+    db.execute(
+        "UPDATE users SET cart=?,preview=null,chat_preview=null,extra=0 WHERE id=?",
+        (json.dumps(cart), uid),
+    )
 
 
 def preview(uid):
@@ -391,6 +411,7 @@ def place(uid, cid, confirmed_again=False):
             db.execute("UPDATE users SET extra=1 WHERE id=?", (uid,))
         else:
             db.execute("DELETE FROM cart_rules WHERE uid=?", (uid,))
+            db.execute("DELETE FROM parties WHERE host=?", (uid,))
             oid = secrets.token_hex(8)
             now = time.time()
             db.execute(

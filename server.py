@@ -12,6 +12,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, Field, StrictBool
 
+import parties
 import store as s
 from catalogue import Profile, restaurants
 
@@ -157,6 +158,7 @@ class Authorize:
 
 
 app.add_middleware(Authorize)
+app.include_router(parties.routes(actor))
 app.router.routes.extend(wire.routes)
 
 

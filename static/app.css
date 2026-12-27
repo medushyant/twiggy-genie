@@ -844,3 +844,143 @@ header button,
     letter-spacing: -0.03em;
   }
 }
+#compose {
+  flex-wrap: wrap;
+}
+#voiceStatus:not(:empty) {
+  flex-basis: 100%;
+  font-size: 12px;
+  padding: 0 8px 5px;
+}
+#mic[aria-pressed="true"] {
+  color: white;
+  background: var(--orange);
+}
+#chat a {
+  color: #a83308;
+  font-size: 12px;
+}
+.gather {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: 18px;
+  background: #fff4eb;
+  padding: 16px 22px;
+  margin-bottom: 26px;
+}
+.gather svg {
+  color: var(--orange);
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.gather small,
+#portions small {
+  display: block;
+  color: #695447;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+.gather button {
+  margin-left: auto;
+  color: #a43108;
+  border-color: #f4b491;
+  white-space: nowrap;
+  font-weight: 650;
+}
+#invite,
+#endGroup,
+#resetGroup {
+  width: 100%;
+  margin-top: 10px;
+}
+#group {
+  width: min(520px, 96vw);
+  line-height: 1.45;
+}
+#group:not([open]),
+#group [hidden] {
+  display: none;
+}
+#group[open] {
+  display: flex;
+  flex-direction: column;
+}
+#shareRow,
+.portion,
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#shareRow input {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+}
+#copyInvite {
+  color: var(--orange);
+  font-weight: 650;
+}
+#groupTotal {
+  background: #fff3e9;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  max-height: 14svh;
+  overflow: auto;
+}
+#groupTotal small {
+  display: block;
+  margin-top: 4px;
+}
+#groupError {
+  color: #a32602;
+  font-weight: 600;
+}
+#groupError:empty {
+  margin: 0;
+}
+#portions {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.portion {
+  border-top: 1px solid var(--line);
+  padding: 12px 2px;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.steps button {
+  padding: 7px 12px;
+  font-weight: bold;
+}
+@media (max-width: 600px) {
+  .gather {
+    gap: 8px;
+    padding: 14px;
+    font-size: 14px;
+  }
+  .gather button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .gather svg {
+    display: none;
+  }
+  #group {
+    padding: 15px;
+  }
+  #group p {
+    margin: 7px 0;
+  }
+}
+@media (max-height: 600px) {
+  #group[open] {
+    display: block;
+  }
+  #portions {
+    overflow: visible;
+  }
+}

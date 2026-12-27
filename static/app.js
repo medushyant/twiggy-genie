@@ -155,6 +155,13 @@ async function track(id) {
 }
 async function send(text) {
   if (!text.trim() || busy) return;
+  if (listening) {
+    const sr = listening;
+    listening = null;
+    sr.abort();
+    $("mic").setAttribute("aria-pressed", "false");
+  }
+  voiceStatus.textContent = "";
   document.querySelectorAll("#chat button").forEach((b) => (b.disabled = true));
   setBusy(true);
   $("prompt").value = "";
@@ -192,8 +199,24 @@ async function send(text) {
       ).className = "primary";
       button("No thanks", () => send("no"), controls);
     }
-    if ($("speak").checked && response && window.speechSynthesis)
-      speechSynthesis.speak(new SpeechSynthesisUtterance(response.textContent));
+    if (response?.textContent.includes("°C")) {
+      const credit = node("a", "Weather by Open-Meteo", chat);
+      credit.href = "https://open-meteo.com/";
+      credit.rel = "noopener noreferrer";
+      credit.target = "_blank";
+    }
+    if ($("speak").checked && response && window.speechSynthesis) {
+      speechSynthesis.cancel();
+      const reply = new SpeechSynthesisUtterance(
+        response.textContent.replaceAll("₹", " rupees "),
+      );
+      reply.lang = "en-IN";
+      reply.onerror = (event) => {
+        if (!["canceled", "interrupted"].includes(event.error))
+          voiceStatus.textContent = "Audio unavailable. Read the reply above.";
+      };
+      speechSynthesis.speak(reply);
+    }
   } catch (e) {
     showError(e);
   } finally {
@@ -267,6 +290,7 @@ $("prefs").onsubmit = async (e) => {
           : mode === "Sign up"
             ? await api("signup", { ...credentials, profile: p })
             : await api("login", credentials);
+      sessionStorage.removeItem("twiggy.group");
       token = x.token;
       sessionStorage.setItem("twiggy", token);
     }
@@ -281,21 +305,68 @@ $("logout").onclick = async () => {
     await api("logout", {});
   } finally {
     sessionStorage.removeItem("twiggy");
+    sessionStorage.removeItem("twiggy.group");
     location.reload();
   }
 };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const voiceStatus = node("span", "", $("compose"));
+voiceStatus.id = "voiceStatus";
+voiceStatus.setAttribute("role", "status");
+let listening;
+$("speak").disabled = !window.speechSynthesis;
+$("speak").onchange = () => {
+  if (!$("speak").checked) window.speechSynthesis?.cancel();
+};
 $("mic").hidden = !SR;
 $("mic").onclick = () => {
+  if (listening) {
+    listening.stop();
+    return;
+  }
+  if (busy) return;
+  window.speechSynthesis?.cancel();
   const sr = new SR();
+  listening = sr;
   sr.lang = "en-IN";
-  sr.onresult = (e) => {
-    $("prompt").value = e.results[0][0].transcript;
+  sr.interimResults = false;
+  $("mic").setAttribute("aria-pressed", "true");
+  voiceStatus.textContent = "Listening… Tap the mic to stop.";
+  const done = () => {
+    if (listening !== sr) return;
+    listening = null;
+    $("mic").setAttribute("aria-pressed", "false");
+    if (voiceStatus.textContent.startsWith("Listening"))
+      voiceStatus.textContent = "";
   };
-  sr.onerror = () =>
-    showError(Error("Voice unavailable. Type your message instead."));
-  sr.start();
+  sr.onresult = (e) => {
+    if (listening !== sr) return;
+    const transcript = e.results[0][0].transcript.trim();
+    if (!transcript) return;
+    const field = $("prompt");
+    field.value = (field.value.trim() + " " + transcript)
+      .trim()
+      .slice(0, field.maxLength);
+    if (window.speechSynthesis) $("speak").checked = true;
+    voiceStatus.textContent = "Check your message, then tap Send.";
+    field.focus({ preventScroll: true });
+  };
+  sr.onerror = () => {
+    if (listening === sr)
+      voiceStatus.textContent =
+        "Voice unavailable. Type your message or allow microphone access.";
+    done();
+  };
+  sr.onend = done;
+  try {
+    sr.start();
+  } catch {
+    sr.onerror();
+  }
 };
+$("prompt").addEventListener("input", () => {
+  if (!listening) voiceStatus.textContent = "";
+});
 const compact = window.matchMedia("(max-width: 600px)");
 function updatePrompt() {
   $("prompt").placeholder = compact.matches

@@ -1,12 +1,11 @@
 """A bounded ordering agent. Natural language can retrieve items but cannot grant consent."""
 
 import re
-from datetime import datetime
-from zoneinfo import ZoneInfo
 
 from mcp.server.fastmcp.exceptions import ToolError
 
 import store
+import suggestions
 from catalogue import dishes, restaurants
 
 FOODS = {d["name"].lower().split(" (")[0] for d in dishes.values()}
@@ -55,8 +54,48 @@ NUM = {
     "do": 2,
     "ek": 1,
     "teen": 3,
+    "chaar": 4,
+    "paanch": 5,
     "ten": 10,
 }
+
+
+def normalize(q):
+    """Normalize common Roman Hindi phrases before parsing quantities and restrictions."""
+    phrases = [
+        (r"\b(?:haan|han)\s+(?:kar do|order kar do|confirm karo)\b", "haan"),
+        (r"\b(?:nahi|nahin)\s+(?:chahiye|karna)\b", "nahi"),
+        (r"\b(?:order kahan hai|mera order kaha[n]? hai)\b", "track order"),
+        (r"\b(?:order cancel karo|order cancel kar do)\b", "cancel order"),
+        (r"\b(?:pichla order|wahi phir se)\b", "my usual"),
+        (r"\b(?:cart dikhao|bill dikhao|cart dikha do)\b", "preview"),
+        (r"\b(?:cart khali karo|cart saaf karo)\b", "clear cart"),
+        (r"\b(?:anda|ande)\b", "egg"),
+        (r"\b(?:doodh|dudh)\b", "dairy"),
+        (r"\b(?:mungfali|moongphali|moongfali)\b", "peanut"),
+        (r"\b(?:mirchi kam|kam mirch|zyada spicy nahi|kam tikha|kam teekha)\b", "mild"),
+        (r"\b(?:tez mirch|teekhi|tikhi|chatpata)\b", "spicy"),
+        (r"\b(?:shakahari|shaakahari)\b", "veg"),
+        (
+            r"\b(?:rs\.?\s*)?(\d+)\s*(?:rupaye|rupay|rupees|rs)?\s*(?:ke andar|tak|se kam|ke neeche|ke niche)\b",
+            r"under \1",
+        ),
+        (r"\b(?:bina|without)\s+(\w+)\s+ke\b", r"without \1"),
+        (r"\b(\w+)\s+ke bina\b", r"without \1"),
+        (
+            r"\b(?:ek|do|teen|chaar|paanch)\s+(?=plates?\b)",
+            lambda m: str(NUM[m[0].strip()]) + " ",
+        ),
+    ]
+    edit = re.fullmatch(
+        r"(?:(?:isko|ise|quantity) )?(ek|do|teen|chaar|paanch|\d+)(?: plates?)? kar (?:do|dena)",
+        q,
+    )
+    if edit:
+        return f"make it {number(edit[1])}"
+    for regex, value in phrases:
+        q = re.sub(regex, value, q)
+    return q
 
 
 def number(x):
@@ -64,13 +103,24 @@ def number(x):
 
 
 def quantity(q):
+    # A ceiling immediately before a food name isn't a serving count.
+    q = re.sub(
+        r"(?:under|within|below|budget(?: of)?|up to|less than|at most|max|₹|rs\.?)\s*₹?\s*\d+\b",
+        " ",
+        q,
+    )
+    portions = re.search(
+        r"\b(\d+|one|two|three|four|five|ten)\s+(?:plates?|portions?)\b", q
+    )
+    if portions:
+        return number(portions[1])
     m = re.search(
         r"\b(?:for|make it|change to|quantity|kar do)\s+(\d+|one|two|three|four|five|ten)\b",
         q,
     )
     if not m:
         m = re.search(
-            r"\b(\d+|two|three|four|five|ten|do|ek|teen)\s+(?:(?:plates?|portions?)\s+(?:of )?)?(?:"
+            r"\b(\d+|two|three|four|five|ten|do|ek|teen|chaar|paanch)\s+(?:(?:plates?|portions?)\s+(?:of )?)?(?:veg |jain |spicy |mild |teekha )?(?:"
             + "|".join(sorted({f.split()[0] for f in FOODS}))
             + r")\b",
             q,
@@ -118,11 +168,20 @@ async def run(uid, message, call):
         .replace("biryanis", "biryani")
         .replace("2,000", "2000")
     )
+    hindi = bool(
+        re.search(
+            r"\b(karo|chahiye|bina|mujhe|andar|teekha|tikha|haan|nahi|dikhao|kar do|kuch|mausam|khana|batao)\b",
+            q,
+        )
+    )
+    q = normalize(q)
     p = store.profile(uid)
     cid, extra = store.chat_preview(uid)
     if q in (
         "yes",
         "yes please",
+        "yes place order",
+        "yes confirm again",
         "confirm",
         "haan",
         "han",
@@ -143,9 +202,16 @@ async def run(uid, message, call):
                     "This total exceeds ₹2,000. Please say yes a second time to place it.",
                 )
             raise
+        if hindi:
+            return (
+                "placed",
+                f"Order {order['order_id']} ho gaya. Updates yahin milenge.",
+            )
         return "placed", f"Order {order['order_id']} placed. I’ll track it here."
     store.chat_preview(uid, "")
-    if q in ("no", "nope", "nahi", "stop", "cancel preview"):
+    if q in ("nahi", "nahin", "nahi ji", "mat karo", "rehne do"):
+        return "declined", "Order nahi hua. Cart mein items abhi bhi hain."
+    if q in ("no", "nope", "stop", "cancel preview"):
         return "declined", "No order placed. Your cart is still here."
     if q in (
         "track",
@@ -165,15 +231,22 @@ async def run(uid, message, call):
     cart = await call("view_cart")
     items = cart["items"]
 
+    context = ""
+
     async def show():
         v = await call("preview_order")
         store.chat_preview(uid, v["confirmation_id"])
         lines = ", ".join(
             f"{i['quantity']} × {i['name']} from {i['restaurant']}" for i in v["items"]
         )
+        if hindi:
+            return (
+                "preview",
+                f"{context}{lines} · ₹{v['total']} · lagbhag {v['eta_minutes']} minute. Order karun? Haan ya nahi?",
+            )
         return (
             "preview",
-            f"{lines} · ₹{v['total']} · about {v['eta_minutes']} min. Place this order? Say yes to confirm.",
+            f"{context}{lines} · ₹{v['total']} · about {v['eta_minutes']} min. Place this order? Say yes to confirm.",
         )
 
     if q in (
@@ -217,7 +290,10 @@ async def run(uid, message, call):
             return "clarify", "Which dish should I change the quantity for?"
         await call("add_to_cart", dish_id=items[0]["dish_id"], quantity=n, mode="set")
         return await show()
-    swap = bool(re.search(r"\b(swap|replace|instead|less spicy)\b", q))
+    swap = bool(
+        re.search(r"\b(swap|replace|instead|badal do|badlo)\b", q)
+        or (items and ("less spicy" in q or q in ("mild karo", "mild kar do")))
+    )
     target = None
     if swap:
         matches = [
@@ -264,8 +340,14 @@ async def run(uid, message, call):
         )
     f["max_price"] = remaining // n
     want = re.split(r"\b(?:for|with)\b", q)[-1] if swap else q
-    want = re.sub(r"\b(no|without|avoid|allergic to) \w+|\b\w+[- ]free\b", "", want)
-    keywords = sorted(FOODS | CUISINES, key=len, reverse=True)
+    want = re.sub(
+        r"\b(no|without|avoid|allergic to|bina) \w+|\b\w+[- ]free\b", "", want
+    )
+    vendor = re.search(r"\bfrom ([a-z &]+? \d+)\b", q)
+    # "Dosa from Chaat Hub 1" requests dosa. The kitchen name isn't a food filter.
+    if vendor:
+        want = want.replace(vendor[0], " ")
+    keywords = sorted(FOODS | CUISINES, key=lambda word: (-len(word), word))
     food = next(
         (w for w in keywords if re.search(r"\b" + re.escape(w) + r"\b", want)), ""
     )
@@ -273,7 +355,6 @@ async def run(uid, message, call):
         f["cuisine"] = food
     else:
         f["query"] = food
-    vendor = re.search(r"\bfrom ([a-z &]+? \d+)\b", q)
     if vendor:
         if not any(r["name"].lower() == vendor[1] for r in restaurants.values()):
             return (
@@ -283,17 +364,23 @@ async def run(uid, message, call):
         f["query"] = vendor[1]
     elif re.search(r"\bfrom\s+", q):
         return "clarify", "Which restaurant name and number should I use?"
-    if target and "less spicy" in q:
+    if target and ("less spicy" in q or "mild" in q):
         f["max_spice"] = target["spice_level"] - 1
         if not f["max_spice"]:
             return (
                 "clarify",
                 "That dish is already the mildest spice level. Try another dish?",
             )
-    if q in ("suggest", "recommend", "suggest something", "kuch suggest karo"):
-        hr = datetime.now(ZoneInfo("Asia/Kolkata")).hour
-        f["query"] = "dosa" if hr < 11 else "rice" if hr < 17 else "paneer"
-    elif not (
+    suggesting = (
+        bool(
+            re.search(
+                r"\b(suggest|recommend|weather|mausam|kya khaun|kya khau|kuch batao)\b",
+                q,
+            )
+        )
+        and not swap
+    )
+    if not suggesting and not (
         vendor
         or food
         or swap
@@ -340,7 +427,13 @@ async def run(uid, message, call):
             "budget",
             "This would exceed ₹2,000 and your budget. Choose fewer servings?",
         )
-    chosen = min(choices, key=lambda i: (-i["rating"], i["price"], i["eta_minutes"]))
+    if suggesting:
+        title, chosen = await suggestions.recommend(p.city, choices)
+        context = title + " · "
+    else:
+        chosen = min(
+            choices, key=lambda i: (-i["rating"], i["price"], i["eta_minutes"])
+        )
     await call(
         "add_to_cart",
         dish_id=chosen["dish_id"],

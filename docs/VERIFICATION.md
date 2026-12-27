@@ -13,7 +13,14 @@ tools_dir="$(mktemp -d)"
 npm install --prefix "$tools_dir" playwright@1.66.1
 "$tools_dir/node_modules/.bin/playwright" install chromium
 NODE_PATH="$tools_dir/node_modules" node check-ui.cjs
+NODE_PATH="$tools_dir/node_modules" node check-bonus.cjs
 ```
+
+## Bonus checks on 27 December 2026
+
+[Browser checks](../check-bonus.cjs) use two independent guest sessions to join a link, contribute, review and cancel. A separate browser simulates speech events and verifies the outgoing read-aloud text, quantity edit and decline. This tests the application wiring. For a device check, use a supported browser with a microphone, speak a request, review the transcript, press **Send** and listen to the preview. Disable **Read replies aloud** to stop playback.
+
+[Backend checks](../test_bonus.py) cover late edits, host-only merge, expired links, guest withdrawal, profile changes, allergy and budget blocks, Hinglish consent, weather ranking and the time-only fallback. One test exposed an ambiguous search. “Dosa from Chaat Hub 1” incorrectly matched chaat in the kitchen name. The planner now separates the kitchen from the dish before keyword matching.
 
 ## Browser and transport checks on 26 December 2026
 

@@ -6,8 +6,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="preload" as="image" href="/static/feast.webp" />
     <link rel="preload" as="image" href="/static/plates.webp" />
-    <link rel="stylesheet" href="/static/app.css?v=27b" />
-    <script defer src="/static/app.js?v=27c"></script>
+    <link rel="stylesheet" href="/static/app.css?v=28a" />
+    <script defer src="/static/app.js?v=28a"></script>
+    <script defer src="/static/group.js?v=1"></script>
     <link rel="icon" href="/static/bag.svg" />
   </head>
   <body data-view="browse">
@@ -44,7 +45,8 @@
           <div id="chips">
             <button>Spicy veg under ₹300</button
             ><button>A mild paneer dish</button><button>Jain lunch</button
-            ><button>Suggest something</button>
+            ><button>Teekha veg 300 ke andar</button
+            ><button>Suggest for this weather</button>
           </div>
         </article>
         <div id="chatHead" class="asideHead">
@@ -97,6 +99,7 @@
         <div id="sum"></div>
         <button class="primary" id="preview" disabled>Review order</button
         ><button id="clear" hidden>Clear cart</button>
+        <button id="invite">Group order</button>
         <div id="tracker" role="status" hidden></div>
         <details>
           <summary>How Genie orders</summary>
@@ -107,6 +110,19 @@
         <a href="/docs" target="_blank" rel="noopener">Commerce API ↗</a>
       </aside>
       <section id="discover" aria-label="Browse menus">
+        <div class="gather">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="4" />
+            <path
+              d="M2 21v-2a7 6 0 0 1 14 0v2M16 5a4 4 0 0 1 0 7m2 3q4 1 4 6"
+            />
+          </svg>
+          <div>
+            <strong>Ordering together?</strong
+            ><small>Pick a kitchen and share a link with friends.</small>
+          </div>
+          <button id="groupOpen">Group order</button>
+        </div>
         <div class="asideHead">
           <h2>Explore by dish</h2>
           <button id="reset" hidden>Clear filters</button>
@@ -132,6 +148,43 @@
         </p>
       </section>
     </main>
+    <dialog id="group" aria-labelledby="groupTitle">
+      <div class="asideHead">
+        <h2 id="groupTitle">Group order</h2>
+        <button id="closeGroup" aria-label="Close group window">×</button>
+      </div>
+      <div id="setupGroup">
+        <p>
+          Anyone with your link can see the combined dishes and add their own
+          for 30 minutes. Only you can check out. Editing your private cart or
+          profile closes the link.
+        </p>
+        <label>Kitchen<select id="chooseKitchen"></select></label>
+        <button id="createGroup" class="primary">Create invite link</button>
+        <button id="resetGroup" hidden>End previous invitation</button>
+      </div>
+      <div id="room" hidden>
+        <p id="roomInfo"></p>
+        <div id="shareRow">
+          <input readonly id="inviteUrl" aria-label="Invitation link" /><button
+            id="copyInvite"
+          >
+            Copy link
+          </button>
+        </div>
+        <p id="roomRole"></p>
+        <div id="groupTotal" aria-live="polite"></div>
+        <p id="groupHint"></p>
+      </div>
+      <p id="groupError" role="alert"></p>
+      <div id="portions"></div>
+      <button id="leaveGroup" hidden>Leave and remove my portions</button>
+      <div id="roomActions" hidden>
+        <button class="primary" id="mergeGroup">
+          Move to cart &amp; review</button
+        ><button id="endGroup">End group</button>
+      </div>
+    </dialog>
     <dialog id="menu" aria-labelledby="kitchen">
       <div class="menuHead">
         <div class="asideHead">

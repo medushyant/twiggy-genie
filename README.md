@@ -20,6 +20,21 @@ To browse manually, choose a dish or filter by price and ETA, then open a kitche
 
 For a repeat login, select the city, choose **Sign up**, create a unique test username and a disposable password of at least ten characters, then log out and choose **Log in**. No shared credentials are needed. The free demo can take time to wake and resets local data on restart. Use fictional information.
 
+## Try the bonus features
+
+Start with an empty cart for each example.
+
+| Feature | What to try |
+| --- | --- |
+| Voice in and out | In a supported browser over HTTPS, tap the mic, allow access and say “Spicy veg under 300 rupees”. Check the transcript and press **Send**. Dictation enables **Read replies aloud** when available. You can dictate “yes” after reviewing the total. Speech alone cannot submit an order. |
+| Hinglish | Ask **Mujhe teekha veg 300 ke andar chahiye, moongfali ke bina**. Try **isko do kar do** to update the quantity, **cart dikhao** to check it, then **haan** or **nahi**. This is Roman Hindi with English, using a bounded phrase vocabulary. |
+| Group orders | Choose **Group order**, select a kitchen and create a link. Open it in another browser profile. Use **+** on each device and watch the combined total. Only the host can choose **Move to cart & review** and approve the order. [See the guest view](docs/group.png). |
+| Meal suggestions | Choose **Suggest for this weather** or ask **Mausam ke hisaab se kuch suggest karo**. Genie ranks eligible dishes for the current meal in India and local conditions. Without weather data it still ranks by time of day. |
+
+Group links let anyone with the link view combined dishes and contribute under their own profile. Guests should set their dietary preferences before adding portions. A guest can leave and withdraw their portions before the host moves the draft to checkout. The link closes after 30 minutes, when the host edits their private cart or profile, or when the host ends or imports the group. The free demo may reset earlier if it goes idle. All portions go to the host’s delivery location.
+
+Voice uses the browser’s [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API). Support and available voices vary. The browser may process audio remotely. Twiggy receives the text you send. Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app uses city-centre coordinates and groups weather codes and temperature into simple categories.
+
 ## Run locally
 
 Use Python 3.12. The first import checks the [supplied archive](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) against a pinned digest. For offline use, place the archive at `data/twiggy.zip`. The raw archive and local database are excluded from version control.
@@ -78,7 +93,7 @@ The same 180-second deadline applies to both approvals. A fresh preview replaces
 
 ## Tests and results
 
-[Verification guide](docs/VERIFICATION.md) covers the browser journey, remote MCP checks and the five unfulfilled requests. On 26 December 2026, all 19 local tests passed and a fresh run reproduced the task count and violation count below. Timings come from the linked evaluation file.
+[Verification guide](docs/VERIFICATION.md) covers the browser journey, remote MCP checks and the five unfulfilled requests. On 27 December 2026, all 27 local tests passed and a fresh run reproduced the task count and violation count below. Timings come from the linked evaluation file.
 
 Run these from a second terminal with the environment active. The last two commands need a running service. The evaluation writes a new local report and creates disposable accounts.
 
@@ -93,7 +108,7 @@ python evaluate.py http://127.0.0.1:8174
 | Sample tasks completed | 35 / 40 (87.5%) |
 | Measured constraint violations | 0 |
 | Average MCP calls per task | 2.625 |
-| Mean elapsed time including guest creation | 107.08 ms |
+| Mean elapsed time including guest creation | 105.45 ms |
 | External model charge | USD 0 |
 
 The scorer runs all 40 supplied prompts, including repeated patterns. It checks the returned cart against the catalogue, user restrictions, budgets and prompt-specific expectations. Where required, it sends a separate yes turn. These are sample checks. They do not establish correctness for every phrasing.
@@ -103,6 +118,6 @@ Five requests missed their expected outcomes. Case 5 requests ten paneer biryani
 ## Feature status and AI usage log
 
 - Implemented guest access, signup, login, profile filters, cart and order isolation, the commerce API, all eight typed MCP tools, confirmation expiry and replay protection, streaming chat, tool trace and SSE tracking.
-- The planner is deterministic. It supports common ordering phrases, simple Hinglish, time-based suggestions, quantity edits and less-spicy swaps. “My usual” repeats one item from the latest non-cancelled order if the most recent order qualifies. Dictation and read-aloud depend on the browser. There is no shared group cart, weather integration or general-purpose language model.
+- The planner is deterministic. It supports common ordering phrases, Roman Hinglish, time and weather suggestions, quantity edits and less-spicy swaps. “My usual” repeats one item from the latest non-cancelled order if the most recent order qualifies. Dictation and read-aloud depend on the browser. Group drafts use separate authenticated routes and the same checkout rules. No general-purpose language model runs at inference time.
 - The menu uses original ImageGen cuisine illustrations and a locally served [Inter font](static/Inter-LICENSE.txt). Names, prices, ETA and availability come from the commerce API.
-- Codex helped implement the service, UI, tests and documentation. The quick-start budget example was corrected after replaying it against the live app and is now a regression test. A first version lost the requested price ceiling on a follow-up quantity edit. The fix stores temporary rules with the cart and checks them again during both web and MCP edits. [Chat tests](test_chat.py) cover the failed edit, decline and re-confirmation. [Checkout tests](test_checkout.py) cover races, cross-user denial, expiry, cancellation and replay. The [SDK smoke test](smoke.py) reaches the remote HTTP transport.
+- Codex assisted with the service, interface, bonus features, tests, documentation and deployment checks. The quick-start budget example was corrected after replaying it against the live app and is now a regression test. A first version lost the requested price ceiling on a follow-up quantity edit. The fix stores temporary rules with the cart and checks them again during both web and MCP edits. [Chat tests](test_chat.py) cover the failed edit, decline and re-confirmation. [Checkout tests](test_checkout.py) cover races, cross-user denial, expiry, cancellation and replay. The [SDK smoke test](smoke.py) reaches the remote HTTP transport.
