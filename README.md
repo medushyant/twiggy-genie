@@ -33,7 +33,7 @@ Start with an empty cart for each example.
 
 Group links let anyone with the link view combined dishes and contribute under their own profile. Guests should set their dietary preferences before adding portions. A guest can leave and withdraw their portions before the host moves the draft to checkout. The link closes after 30 minutes, when the host edits their private cart or profile, or when the host ends or imports the group. The free demo may reset earlier if it goes idle. All portions go to the host’s delivery location.
 
-Voice uses the browser’s [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API). Support and available voices vary. The browser may process audio remotely. Twiggy receives the text you send. Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app uses city-centre coordinates and groups weather codes and temperature into simple categories.
+Voice uses the browser’s [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API). Support and available voices vary. The browser may process audio remotely. Twiggy receives the text you send. Weather data comes from [Open-Meteo](https://open-meteo.com/) or the [MET Norway hourly forecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app uses city-centre coordinates and groups weather codes and temperature into simple categories.
 
 ## Run locally
 
@@ -93,7 +93,7 @@ The same 180-second deadline applies to both approvals. A fresh preview replaces
 
 ## Tests and results
 
-[Verification guide](docs/VERIFICATION.md) covers the browser journey, remote MCP checks and the five unfulfilled requests. On 27 December 2026, all 27 local tests passed and a fresh run reproduced the task count and violation count below. Timings come from the linked evaluation file.
+[Verification guide](docs/VERIFICATION.md) covers the browser journey, remote MCP checks and the five unfulfilled requests. On 27 December 2026, all 28 local tests passed and a fresh run reproduced the task count and violation count below. Timings come from the linked evaluation file.
 
 Run these from a second terminal with the environment active. The last two commands need a running service. The evaluation writes a new local report and creates disposable accounts.
 

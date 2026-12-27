@@ -2,6 +2,7 @@
 
 from contextlib import closing
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -156,3 +157,25 @@ def test_departing_guest_removes_only_their_portions(users):
     now = post(a, "view", **invite).json()
     assert now["total"] == 343 and now["mine"] == {"D0001": 1}
     assert post(a, "merge", **invite, revision=old["revision"]).status_code == 422
+
+
+def test_second_weather_source_and_cache(users, monkeypatch):
+    a, _ = users
+    requests = []
+
+    async def unavailable(client, lat, lng):
+        requests.append("first")
+        raise httpx.ReadTimeout("unavailable")
+
+    async def backup(client, lat, lng):
+        requests.append("second")
+        assert (lat, lng) == (12.9716, 77.5946)
+        return 25, True, 1800
+
+    monkeypatch.setattr(suggestions, "_cache", {})
+    monkeypatch.setattr(suggestions, "open_meteo", unavailable)
+    monkeypatch.setattr(suggestions, "met_norway", backup)
+    for _ in range(2):
+        assert "Rain · 25°C" in turn(a, "suggest something")[2]
+        turn(a, "clear cart")
+    assert requests == ["first", "second"]

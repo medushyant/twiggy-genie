@@ -200,10 +200,16 @@ async function send(text) {
       button("No thanks", () => send("no"), controls);
     }
     if (response?.textContent.includes("°C")) {
-      const credit = node("a", "Weather by Open-Meteo", chat);
-      credit.href = "https://open-meteo.com/";
-      credit.rel = "noopener noreferrer";
-      credit.target = "_blank";
+      const met = response.textContent.includes("MET Norway forecast");
+      const source = met ? "MET Norway" : "Open-Meteo";
+      const credit = node("a", "Weather summary from " + source, chat);
+      credit.href = met ? "https://www.met.no/en" : "https://open-meteo.com/";
+      const license = node("a", " · CC BY 4.0", chat);
+      license.href = "https://creativecommons.org/licenses/by/4.0/";
+      for (const link of [credit, license]) {
+        link.rel = "noopener noreferrer";
+        link.target = "_blank";
+      }
     }
     if ($("speak").checked && response && window.speechSynthesis) {
       speechSynthesis.cancel();

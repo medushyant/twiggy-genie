@@ -67,7 +67,7 @@ async function check() {
     await recommendation.waitFor();
     console.log("Recommendation:", await recommendation.innerText());
     if ((await recommendation.innerText()).includes("°C"))
-      await guest.locator("#chat a").waitFor();
+      await guest.locator("#chat a").first().waitFor();
     // Test the browser event wiring without recording a microphone or playing audio.
     const voice = await browser.newPage({
       viewport: { width: 390, height: 844 },

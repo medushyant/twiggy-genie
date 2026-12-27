@@ -10,7 +10,7 @@ flowchart TD
   API -->|Commerce routes| Service[Shared cart and order service]
   API -->|Shared draft| Group[Group invitation and revisions]
   Group --> Service
-  Planner -->|City centre only| Weather[Open-Meteo]
+  Planner -->|City centre only| Weather[Open-Meteo or MET Norway]
   Registry --> Service
   Service --> Catalogue[Verified catalogue without vendor prose]
   Service --> SQLite[(SQLite transactions)]
@@ -49,7 +49,7 @@ The service validates each contribution against the contributor’s profile and 
 
 Speech recognition populates an editable text field. The user must send it. Browser speech synthesis can read the streamed reply once complete. The server handles spoken and typed text identically. Recognized Hinglish phrases are normalized before filters and consent checks. Only an affirmative whole turn with a pending preview can place an order.
 
-For suggestions, the planner ranks eligible MCP search results by Indian meal period and weather, breaking ties by rating, ETA and price. Open-Meteo receives only a public city centre. A per-city lock limits simultaneous requests. Successful readings are cached for 15 minutes. Failures use time alone and retry after two minutes. Weather cannot relax a filter or authorize checkout.
+For suggestions, the planner ranks eligible MCP search results by Indian meal period and weather, breaking ties by rating, ETA and price. Only public city centres are sent to the weather services. If Open-Meteo is unavailable, the planner uses an hourly MET Norway forecast. A per-city lock limits simultaneous requests. Open-Meteo readings are cached for 15 minutes. MET Norway forecasts are cached for at least 30 minutes and through their HTTP expiry. Failures use time alone and retry after two minutes. Weather cannot relax a filter or authorize checkout.
 
 ## Trade-offs
 
